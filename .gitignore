@@ -7,6 +7,6 @@ _tools/__pycache__/
 # 导入包只发布各技能最新版本
 packages/*
 !packages/canvas-episode-planning-v1.2.1.zip
-!packages/canvas-asset-extraction-v1.2.1.zip
-!packages/canvas-storyboard-split-v1.2.3.zip
-!packages/canvas-video-prompt-seedance25-v1.2.4.zip
+!packages/canvas-asset-extraction-v1.3.0.zip
+!packages/canvas-storyboard-split-v1.2.4.zip
+!packages/canvas-video-prompt-seedance25-v1.2.5.zip
