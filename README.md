@@ -8,10 +8,10 @@
 
 | 技能 | 工序 | 版本 | 读取 | 产出 |
 | --- | --- | --- | --- | --- |
-| [`canvas-episode-planning`](canvas-episode-planning/) | 分集规划 | 1.2.1 | 章节原文、上一集结尾悬念、圣经摘要、单集时长 | `episodes[]`：`title` / `chapters` / `synopsis` / `hook` / `cliffhanger`，按章节切分时附 `sourceWindows` |
+| [`canvas-episode-planning`](canvas-episode-planning/) | 分集规划 | 1.3.0 | 章节原文、上一集结尾悬念、圣经摘要、单集时长 | `episodes[]`：`title` / `chapters` / `synopsis` / `hook` / `cliffhanger`，按章节切分时附 `sourceWindows` |
 | [`canvas-asset-extraction`](canvas-asset-extraction/) | 资产提取 | 1.3.0 | 小说抽样或本集原文、已有圣经、待补全名单 | 作品圣经 9 个根字段；补全模式只输出 `characters` / `props` / `scenes` |
-| [`canvas-storyboard-split`](canvas-storyboard-split/) | 分镜拆分 | 1.2.4 | 单集素材（小说 / 剧本 / 已有分镜）、角色表、道具表、场景表、世界锚卡 | `shots[]`（14 字段，≤240 镜）与 `cast[]`（本集新登场资产） |
-| [`canvas-video-prompt-seedance25`](canvas-video-prompt-seedance25/) | 视频提示词 | 1.2.5 | 段素材稿、可发送参考图清单、声音模式、篇幅额度、上一段末镜记录 | 可直接发送给 Seedance 2.5 的多镜头段提示词正文 |
+| [`canvas-storyboard-split`](canvas-storyboard-split/) | 分镜拆分 | 1.3.0 | 单集素材（小说 / 剧本 / 已有分镜）、角色表、道具表、场景表、世界锚卡 | `shots[]`（14 字段，≤240 镜）与 `cast[]`（本集新登场资产） |
+| [`canvas-video-prompt-seedance25`](canvas-video-prompt-seedance25/) | 视频提示词 | 1.3.0 | 段素材稿、可发送参考图清单、声音模式、篇幅额度、上一段末镜记录 | 可直接发送给 Seedance 2.5 的多镜头段提示词正文 |
 
 ```
 小说章节
@@ -35,10 +35,10 @@
 
 [`packages/`](packages/) 内是各技能的最新版导入包，包内为 `SKILL.md` + `references/*.md`：
 
-- `canvas-episode-planning-v1.2.1.zip`
+- `canvas-episode-planning-v1.3.0.zip`
 - `canvas-asset-extraction-v1.3.0.zip`
-- `canvas-storyboard-split-v1.2.4.zip`
-- `canvas-video-prompt-seedance25-v1.2.5.zip`
+- `canvas-storyboard-split-v1.3.0.zip`
+- `canvas-video-prompt-seedance25-v1.3.0.zip`
 
 在画布技能库中逐个导入，然后在项目的制作台设置里，把四道写作工序分别选为对应技能。
 
@@ -58,7 +58,7 @@
 [`_tools/check_canvas_skill_output.py`](_tools/check_canvas_skill_output.py) 是本地预检脚本，按画布解析契约检查模型输出的 JSON 或段提示词（字段、枚举、上限、时间码、外部标签），仅依赖 Python 3.10+ 标准库：
 
 ```bash
-python _tools/check_canvas_skill_output.py episodes plan.json
+python _tools/check_canvas_skill_output.py episodes plan.json [--source 小说.txt]
 python _tools/check_canvas_skill_output.py bible bible.json [--partial]
 python _tools/check_canvas_skill_output.py shots shots.json
 python _tools/check_canvas_skill_output.py prompt segment.txt [--max-chars N]
@@ -77,7 +77,7 @@ python _tools/check_canvas_skill_output.py prompt segment.txt [--max-chars N]
 
 | 版本 | 说明 |
 | --- | --- |
-| v1.3.0（资产）/ v1.2.4（分镜）/ v1.2.5（视频） | 角色外观改为“原文事实 + 受限设计补全”，解决人物描述过简；道具严格入画 ≥2 次才建档；系统面板归道具、意识空间等归场景，并贯通分镜与视频工序的画面文字写法。 |
+| v1.3.0（四技能统一版本） | 四个技能版本号对齐。分集规划：补充 `sourceWindows` 引句选取规则（15–40 字带人名的完整句、逐字复制、唯一性自查、标点容忍范围），针对画布“取材首尾引句在本章中不存在或不唯一”报错；预检工具新增 `--source` 按画布同一规则核对引句。资产 / 分镜 / 视频：角色外观改为“原文事实 + 受限设计补全”，解决人物描述过简；道具严格入画 ≥2 次才建档；系统面板归道具、意识空间等归场景，并贯通分镜与视频工序的画面文字写法。 |
 | v1.2.x | 终审修订：对齐画布代码契约（时长分流、`voice` 留空、`cast` 造型校验、`sourceWindows` 规则）；精简上下文；新增内容红线词改写规则；修正视频篇幅口径（画布【篇幅】已是硬上限九成）。 |
 | v1.1.0 / v1.2.0 | 前期优化版本，仅在本地保留，未随仓库发布。 |
 

@@ -5,10 +5,13 @@
 它检查字段、枚举、数量与明显越界，不替代画布后端解析，也不判断创作质量。
 
 用法：
-  python check_canvas_skill_output.py episodes out.json
+  python check_canvas_skill_output.py episodes out.json [--source 小说.txt]
   python check_canvas_skill_output.py bible out.json [--partial]
   python check_canvas_skill_output.py shots out.json
   python check_canvas_skill_output.py prompt out.txt [--max-chars 8000]
+
+--source 给出小说原文时，会按画布 source_window.go 的同一规则核对 sourceWindows 引句：
+逐字（只容忍空白、引号样式、逗号句号顿号差异）、章内唯一、尾句不早于起句、多集不重叠。
 """
 
 from __future__ import annotations
@@ -274,14 +277,158 @@ def check_prompt(text: str, max_chars: int | None) -> list[str]:
     return errors
 
 
+QUOTE_RUNES = set("“”‘’\"'「」『』`")
+CLAUSE_RUNES = set("。．.，,、")
+SOURCE_HEADING = re.compile(
+    r"^\s*(?:第\s*[0-9０-９零一二三四五六七八九十百千万两]+\s*(?:章|节|回|集)|Chapter\s+[0-9]+)"
+)
+
+
+def normalize_for_match(text: str) -> list[str]:
+    """镜像画布 source_window.go 的归一化：忽略空白、字面量 \\n、引号样式，
+    逗号/句号/顿号（含全角）连续出现时归并为一个断句标记；其余字符原样保留。"""
+    out: list[str] = []
+    collapsed = False
+    i, n = 0, len(text)
+    while i < n:
+        ch = text[i]
+        if ch == "\\" and i + 1 < n and text[i + 1] in "nrt":
+            i += 2
+            continue
+        if ch.isspace() or ch in QUOTE_RUNES:
+            i += 1
+            continue
+        if ch in CLAUSE_RUNES:
+            if not collapsed:
+                out.append("|")
+                collapsed = True
+            i += 1
+            continue
+        out.append(ch)
+        collapsed = False
+        i += 1
+    return out
+
+
+def index_all(hay: list[str], needle: list[str]) -> list[int]:
+    size = len(needle)
+    if size == 0 or len(hay) < size:
+        return []
+    return [i for i in range(len(hay) - size + 1) if hay[i:i + size] == needle]
+
+
+def load_source_chapters(path: Path) -> dict[int, str]:
+    """按标题行切章，顺序号（从 1 起）即画布章节序号；标题行本身不计入正文。"""
+    chapters: dict[int, str] = {}
+    current, buffer = 0, []
+    for line in path.read_text(encoding="utf-8-sig").splitlines():
+        if SOURCE_HEADING.match(line):
+            if current:
+                chapters[current] = "\n".join(buffer)
+            current, buffer = current + 1, []
+            continue
+        if current:
+            buffer.append(line)
+    if current:
+        chapters[current] = "\n".join(buffer)
+    return chapters
+
+
+def check_episode_windows(data: dict, chapters: dict[int, str]) -> tuple[list[str], list[str]]:
+    """镜像画布 validatePlanWindows / SourceWindow.Bounds 的校验。"""
+    errors: list[str] = []
+    warnings: list[str] = []
+    episodes = data.get("episodes")
+    if not isinstance(episodes, list):
+        return errors, warnings
+
+    def numbers(ep: dict) -> list[int]:
+        result: list[int] = []
+        for ch in ep.get("chapters") or []:
+            if isinstance(ch, bool):
+                continue
+            if isinstance(ch, int):
+                result.append(ch)
+            elif isinstance(ch, float) and ch.is_integer():
+                result.append(int(ch))
+            elif isinstance(ch, str) and ch.strip().isdigit():
+                result.append(int(ch.strip()))
+        return result
+
+    uses: dict[int, int] = {}
+    for ep in episodes:
+        if isinstance(ep, dict):
+            for n in numbers(ep):
+                uses[n] = uses.get(n, 0) + 1
+    last_end: dict[int, int] = {}
+    for i, ep in enumerate(episodes, 1):
+        if not isinstance(ep, dict):
+            continue
+        own = numbers(ep)
+        windows = ep.get("sourceWindows")
+        if windows is None:
+            windows = {}
+        if not isinstance(windows, dict):
+            continue
+        window_chapters: set[int] = set()
+        for key, window in windows.items():
+            try:
+                n = int(str(key).strip())
+            except ValueError:
+                fail(errors, f"第{i}集 sourceWindows 的键 {key!r} 不是章节序号")
+                continue
+            window_chapters.add(n)
+            if n not in own:
+                fail(errors, f"第{i}集的取材范围引用了不属于本集的第 {n} 章")
+                continue
+            if not isinstance(window, dict):
+                continue
+            start = str(window.get("startQuote", "")).strip()
+            end = str(window.get("endQuote", "")).strip()
+            if not start or not end:
+                continue  # 已由 check_episodes 报错
+            if n not in chapters:
+                fail(errors, f"第{i}集第 {n} 章：--source 里没有第 {n} 章，无法核对引句")
+                continue
+            hay = normalize_for_match(chapters[n])
+            start_key, end_key = normalize_for_match(start), normalize_for_match(end)
+            if min(len(start_key), len(end_key)) < 8:
+                warnings.append(
+                    f"第{i}集第 {n} 章引句偏短（归一后 {min(len(start_key), len(end_key))} 字），"
+                    "章内重复会被画布判为“不唯一”，建议换成 15–40 字、带人名或具体名词的完整句"
+                )
+            start_hits, end_hits = index_all(hay, start_key), index_all(hay, end_key)
+            if not start_hits:
+                fail(errors, f"第{i}集第 {n} 章：startQuote 在本章中不存在 →「{start[:30]}」")
+            elif len(start_hits) > 1:
+                fail(errors, f"第{i}集第 {n} 章：startQuote 在本章出现 {len(start_hits)} 次，不唯一 →「{start[:30]}」")
+            if not end_hits:
+                fail(errors, f"第{i}集第 {n} 章：endQuote 在本章中不存在 →「{end[:30]}」")
+            elif len(end_hits) > 1:
+                fail(errors, f"第{i}集第 {n} 章：endQuote 在本章出现 {len(end_hits)} 次，不唯一 →「{end[:30]}」")
+            if len(start_hits) == 1 and len(end_hits) == 1:
+                if end_hits[0] < start_hits[0]:
+                    fail(errors, f"第{i}集第 {n} 章：取材尾句位于起句之前")
+                elif start_hits[0] < last_end.get(n, 0) and not str(window.get("revisitReason", "")).strip():
+                    fail(errors, f"第{i}集与前集在第 {n} 章的取材有重叠或倒序，且缺 revisitReason")
+                else:
+                    last_end[n] = max(last_end.get(n, 0), end_hits[0] + len(end_key))
+        for n in own:
+            if n not in window_chapters and uses.get(n, 0) > 1:
+                fail(errors, f"第 {n} 章被拆为多集，第{i}集缺少 sourceWindows 的首尾引句")
+    return errors, warnings
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="画布技能输出检查器")
     parser.add_argument("kind", choices=["episodes", "bible", "shots", "prompt"])
     parser.add_argument("path", type=Path)
     parser.add_argument("--partial", action="store_true", help="bible 只检查补全模式三数组")
     parser.add_argument("--max-chars", type=int, default=8000, help="prompt 的整段字符上限，默认 8000；画布正文额度为 min(模型额度−段首参考图说明−2, 12000)，按实际注入【篇幅】覆盖")
+    parser.add_argument("--source", type=Path, help="episodes 专用：小说原文 txt，按“第X章/节/回/集”或“Chapter N”标题行切章，顺序号即画布章节序号；给出时逐条核对 sourceWindows 引句")
     args = parser.parse_args()
 
+    warnings: list[str] = []
     raw = args.path.read_text(encoding="utf-8")
     if args.kind == "prompt":
         errors = check_prompt(raw, args.max_chars)
@@ -296,11 +443,20 @@ def main() -> int:
             return 1
         if args.kind == "episodes":
             errors = check_episodes(data)
+            if args.source is not None:
+                chapters = load_source_chapters(args.source)
+                if not chapters:
+                    print(f"FAIL  {args.source} 里没有识别到章节标题行（需形如“第一章 …”或“Chapter 1 …”）")
+                    return 1
+                more, warnings = check_episode_windows(data, chapters)
+                errors += more
         elif args.kind == "bible":
             errors = check_bible(data, args.partial)
         else:
             errors = check_shots(data)
 
+    for warning in warnings:
+        print(f"  ! {warning}")
     if errors:
         print(f"FAIL  {args.path}：{len(errors)} 个问题")
         for error in errors:

@@ -2,7 +2,7 @@
 name: canvas-video-prompt-seedance25
 description: 当用户要求把画布素材稿改写成 Seedance 2.5 多镜头段提示词、控制 8000 字符、处理首帧/参考图/首尾帧续接时加载；不适用于分集规划、资产提取或分镜拆分。
 metadata:
-  version: "1.2.5"
+  version: "1.3.0"
   author: zhen7423
   tag: drama
 ---

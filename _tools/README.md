@@ -12,7 +12,9 @@
 ## 用法
 
 ```bash
-python check_canvas_skill_output.py <kind> <path> [--partial] [--max-chars N]
+python check_canvas_skill_output.py <kind> <path> [--partial] [--max-chars N] [--source 小说.txt]
+
+`--source` 仅用于 `episodes`：给出小说原文 txt 后，按画布 `source_window.go` 的同一规则逐条核对 `sourceWindows` 引句——逐字（只容忍空白、引号样式、逗号句号顿号差异）、章内唯一、尾句不早于起句、多集不重叠、拆多集不漏范围。原文按“第X章/节/回/集”或“Chapter N”标题行切章，出现顺序即画布章节序号；引句归一后不足 8 字会给出缩短警告（不判失败）。
 ```
 
 | kind | 输入 | 校验内容 |
