@@ -1,0 +1,38 @@
+# 画布技能输出检查器（外部工具）
+
+`check_canvas_skill_output.py` 是四个工序技能（分集规划 / 资产提取 / 分镜拆分 / 视频提示词）交接时的**本地机械预检**工具。它只校验 JSON / 提示词是否满足画布解析契约（字段、枚举、数量上限、明显越界），**不替代画布后端解析，也不判断创作质量**。
+
+> 本工具是外部流程，**不被画布技能装配加载**，也不写进任何技能成品正文。技能 SKILL.md 内不再引用本工具；用法统一收敛到本文件。
+
+## 运行环境
+
+- 任意 Python 3.10+（仅用标准库，无第三方依赖）。
+- 文件一律按 UTF-8 读取。
+
+## 用法
+
+```bash
+python check_canvas_skill_output.py <kind> <path> [--partial] [--max-chars N]
+```
+
+| kind | 输入 | 校验内容 |
+| --- | --- | --- |
+| `episodes` | 分集规划 JSON | 顶层仅 `episodes`；每集 `title`(6–12字)/`chapters`/`synopsis`(80–150字)/`hook`/`cliffhanger`；`chapters` 接受整数、整数值浮点或字符串数字（拒布尔），须升序；按章节切分时 `sourceWindows` 的 `startQuote`/`endQuote` 必填、仅允许 `revisitReason` 额外字段；各集首章升序。 |
+| `bible` | 作品圣经 JSON | 完整模式校验 9 个根字段；`characters`≤24、`props`≤20、`scenes`≤16；角色 `role`∈{主角,反派,配角}、`gender`∈{男,女,空}；`looks`≤6 且每套含 `name`/`appearance`；禁止 `source`/`frozen`/`sourceLine`/`evidence` 等画布未定义字段；`characters` 与 `scenes` 至少一个非空。 |
+| `shots` | 分镜 JSON | 顶层仅 `shots`/`cast`/`episode`；单集≤240 镜；每镜 14 字段齐全；`shotSize` 五枚举、`camera` 九枚举、`transition`∈{cut,fadeblack,fadewhite}；`durationSeconds` 在 1–60（小说/剧本模式另须不低于节奏档下限，由画布按素材类型判定）；`sourceQuote`≤300 字；`cast` 的 `kind`∈{character,prop,scene,look}，`look` 类须含造型名与非空 `appearance`，非 `look` 类不得填造型名。 |
+| `prompt` | 段提示词纯文本 | 首行段标题、第二行参数行（总时长/画幅/画风/声音模式/无字幕/镜头数）；核心章节【视觉与首帧】【场景布局、人物站位与机位轴线】【声音】；镜头块时间码 `SS.hh—SS.hh秒` 起止正常且递增；禁止 `@图片`/`@视频`/`@音频`/`REF-`/`PLAN-` 等本画布不支持的标签。 |
+
+### 选项
+
+- `--partial`：仅 `bible` 有效。补全模式（LateAsset）只校验 `characters`/`props`/`scenes` 三数组，不要求完整 9 根字段。
+- `--max-chars N`：仅 `prompt` 有效，整段字符上限，默认 `8000`。画布实际正文额度为 `min(模型额度 − 段首参考图说明头长 − 2, 12000)`，随注入的【篇幅】变化；按本次实际额度覆盖此值。
+
+## 退出码与输出
+
+- 通过：打印 `PASS  <path>`，退出码 `0`。
+- 不通过：打印 `FAIL  <path>：N 个问题` 及逐条原因，退出码 `1`。
+- JSON 解析失败或顶层非对象：直接 `FAIL`，退出码 `1`。
+
+## 与画布契约的关系
+
+字段名、枚举值、数量上限以画布后端 `backend/internal/production/parse.go`、`prompts.go` 及分镜/时长校验代码为准。本工具是这些契约的本地镜像，便于交接前自查；若画布契约调整，应同步更新本工具，而不是反过来以本工具臆造字段。

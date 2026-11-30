@@ -1,0 +1,12 @@
+# 本地工作脚本与审计过程文档，不公开
+_work/
+核对报告-*.md
+_终审交付-*.md
+_tools/__pycache__/
+
+# 导入包只发布各技能最新版本
+packages/*
+!packages/canvas-episode-planning-v1.2.1.zip
+!packages/canvas-asset-extraction-v1.2.1.zip
+!packages/canvas-storyboard-split-v1.2.3.zip
+!packages/canvas-video-prompt-seedance25-v1.2.4.zip
