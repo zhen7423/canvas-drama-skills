@@ -8,10 +8,10 @@
 
 | 技能 | 工序 | 版本 | 读取 | 产出 |
 | --- | --- | --- | --- | --- |
-| [`canvas-episode-planning`](canvas-episode-planning/) | 分集规划 | 1.3.1 | 章节原文、上一集结尾悬念、圣经摘要、单集时长 | `episodes[]`：`title` / `chapters` / `synopsis` / `hook` / `cliffhanger`，按章节切分时附 `sourceWindows` |
-| [`canvas-asset-extraction`](canvas-asset-extraction/) | 资产提取 | 1.3.1 | 小说抽样或本集原文、已有圣经、待补全名单 | 作品圣经 9 个根字段；补全模式只输出 `characters` / `props` / `scenes` |
-| [`canvas-storyboard-split`](canvas-storyboard-split/) | 分镜拆分 | 1.3.1 | 单集素材（小说 / 剧本 / 已有分镜）、角色表、道具表、场景表、世界锚卡 | `shots[]`（14 字段，≤240 镜）与 `cast[]`（本集新登场资产） |
-| [`canvas-video-prompt-seedance25`](canvas-video-prompt-seedance25/) | 视频提示词 | 1.3.1 | 段素材稿、可发送参考图清单、声音模式、篇幅额度、上一段末镜记录 | 可直接发送给 Seedance 2.5 的多镜头段提示词正文 |
+| [`canvas-episode-planning`](canvas-episode-planning/) | 分集规划 | 1.4.0 | 章节原文、上一集结尾悬念、圣经摘要、单集时长 | `episodes[]`：`title` / `chapters` / `synopsis` / `hook` / `cliffhanger`，按章节切分时附 `sourceWindows` |
+| [`canvas-asset-extraction`](canvas-asset-extraction/) | 资产提取 | 1.4.0 | 小说抽样或本集原文、已有圣经、待补全名单 | 作品圣经 9 个根字段；补全模式只输出 `characters` / `props` / `scenes` |
+| [`canvas-storyboard-split`](canvas-storyboard-split/) | 分镜拆分 | 1.4.0 | 单集素材（小说 / 剧本 / 已有分镜）、角色表、道具表、场景表、世界锚卡 | `shots[]`（14 字段，≤240 镜）与 `cast[]`（本集新登场资产） |
+| [`canvas-video-prompt-seedance25`](canvas-video-prompt-seedance25/) | 视频提示词 | 1.4.0 | 段素材稿、可发送参考图清单、声音模式、篇幅额度、上一段末镜记录 | 可直接发送给 Seedance 2.5 的多镜头段提示词正文 |
 
 ```
 小说章节
@@ -35,10 +35,10 @@
 
 [`packages/`](packages/) 内是各技能的最新版导入包，包内为 `SKILL.md` + `references/*.md`：
 
-- `canvas-episode-planning-v1.3.1.zip`
-- `canvas-asset-extraction-v1.3.1.zip`
-- `canvas-storyboard-split-v1.3.1.zip`
-- `canvas-video-prompt-seedance25-v1.3.1.zip`
+- `canvas-episode-planning-v1.4.0.zip`
+- `canvas-asset-extraction-v1.4.0.zip`
+- `canvas-storyboard-split-v1.4.0.zip`
+- `canvas-video-prompt-seedance25-v1.4.0.zip`
 
 在画布技能库中逐个导入，然后在项目的制作台设置里，把四道写作工序分别选为对应技能。
 
@@ -84,7 +84,30 @@ python _tools/check_canvas_skill_output.py prompt segment.txt [--max-chars N]
 
 ## 版本记录
 
-### v1.3.1（当前版本）
+### v1.4.0（当前版本）
+
+针对实拍反馈的两类高频废片——**两人同框被合成一张脸**、**打戏切镜动作断掉**——补上跨镜身份锁与动作接力，四个技能版本号统一。
+
+**视频提示词 `canvas-video-prompt-seedance25`**
+
+- [模型行为对策](canvas-video-prompt-seedance25/references/model-behavior.md) 新增「双人同框身份锁」：同句双点名（各带参考图编号，首次指代禁"他／她／两人／双方／对方"）、一人一个不同维度的可见区分锚、写明画面左右与前后景及两人间隔的具体陈设；并锁定"同一角色同段只挂一张编号""不写两人扭打成一团"。
+- 同文件新增「跨镜动作接力」：镜尾状态锚（谁在哪／手在哪／持物在谁手里／面朝哪）、镜首承接句、接触点只演一次（出招镜收在"将中未中"，受击镜从"已受力"起手，2–3 帧命中顿拍只归受击镜）、跨镜三不变（攻守方向／持械手／两人距离），反打必须写明"过肩反打、机位换到受击方斜后方"。
+- [SKILL.md](canvas-video-prompt-seedance25/SKILL.md)：`【角色与参考图】` 节补区分锚与左右站位要求；「多镜头时间线」与交付自检各补三条／两条对应项；`description` 去掉 8000 字符硬编码，改为画布注入的【篇幅】额度。
+
+**分镜拆分 `canvas-storyboard-split`**
+
+- [动作与打戏](canvas-storyboard-split/references/action-and-fight.md) 一、动作顺接新增「打戏跨镜接触点分配」与「同回合三不变」：出招镜收在将中未中、受击镜从已受力起手，顿拍归受击镜；反打镜在 `camera`／`imagePrompt` 写明机位换边，换手镜在 `action` 写交接动作，切镜不默认改变两人距离。
+- 同文件四、打戏分镜新增「同框两人各带区分锚」：两人在画时各写一个跨镜不变的可见差异，并写明画面左右与前后景，禁用"两人对峙""二人同框"这类聚合词。
+
+**资产提取 `canvas-asset-extraction`**
+
+- [设计补全与反撞脸](canvas-asset-extraction/references/design-completion.md) 二、差异矩阵新增「同框常客指定区分锚」：常打对手戏的两人在 `appearance` 里各指定一个不同维度的可见差异，保证下游分镜与视频提示词能一句复述。
+
+**分集规划 `canvas-episode-planning`**
+
+- 本版无内容变更，仅对齐版本号。
+
+### v1.3.1
 
 四技能方法层细化（方法来源见上方「方法参考来源」，只借方法不借格式），并经真实小说前 20 章全链路跑测与全面复查修订。按技能分列：
 

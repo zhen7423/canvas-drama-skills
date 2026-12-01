@@ -2,7 +2,7 @@
 name: canvas-asset-extraction
 description: 当用户要求建立或补全作品圣经、提取角色/道具/场景/造型、核对资产原文依据时加载；不适用于分集规划、分镜拆分、视频提示词或出图。
 metadata:
-  version: "1.3.1"
+  version: "1.4.0"
   author: zhen7423
   tag: drama
 ---

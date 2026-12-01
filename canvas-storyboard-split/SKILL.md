@@ -2,7 +2,7 @@
 name: canvas-storyboard-split
 description: 当用户要求把小说/剧本/已有分镜拆成镜头行，确定景别、运镜、时长、对白、转场、造型与新资产 cast 时加载；不适用于分集规划、资产建档、段提示词或图片视频生成。
 metadata:
-  version: "1.3.1"
+  version: "1.4.0"
   author: zhen7423
   tag: drama
 ---

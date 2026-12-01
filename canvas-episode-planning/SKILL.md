@@ -2,7 +2,7 @@
 name: canvas-episode-planning
 description: 当用户要求把小说/大纲拆分集、确定集数、设计集尾钩子、声明单集入场/出场状态或处理 sourceWindows 时加载；不适用于单镜拆分、资产提取、台词写作或视频提示词。
 metadata:
-  version: "1.3.1"
+  version: "1.4.0"
   author: zhen7423
   tag: drama
 ---
