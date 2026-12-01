@@ -20,8 +20,8 @@ python check_canvas_skill_output.py <kind> <path> [--partial] [--max-chars N] [-
 | kind | 输入 | 校验内容 |
 | --- | --- | --- |
 | `episodes` | 分集规划 JSON | 顶层仅 `episodes`；每集 `title`(6–12字)/`chapters`/`synopsis`(80–150字)/`hook`/`cliffhanger`；`chapters` 接受整数、整数值浮点或字符串数字（拒布尔），须升序；按章节切分时 `sourceWindows` 的 `startQuote`/`endQuote` 必填、仅允许 `revisitReason` 额外字段；各集首章升序。 |
-| `bible` | 作品圣经 JSON | 完整模式校验 9 个根字段；`characters`≤24、`props`≤20、`scenes`≤16；角色 `role`∈{主角,反派,配角}、`gender`∈{男,女,空}；`looks`≤6 且每套含 `name`/`appearance`；禁止 `source`/`frozen`/`sourceLine`/`evidence` 等画布未定义字段；`characters` 与 `scenes` 至少一个非空。 |
-| `shots` | 分镜 JSON | 顶层仅 `shots`/`cast`/`episode`；单集≤240 镜；每镜 14 字段齐全；`shotSize` 五枚举、`camera` 九枚举、`transition`∈{cut,fadeblack,fadewhite}；`durationSeconds` 在 1–60（小说/剧本模式另须不低于节奏档下限，由画布按素材类型判定）；`sourceQuote`≤300 字；`cast` 的 `kind`∈{character,prop,scene,look}，`look` 类须含造型名与非空 `appearance`，非 `look` 类不得填造型名。 |
+| `bible` | 作品圣经 JSON | 完整模式校验 9 个根字段；`characters`≤24、`props`≤20、`scenes`≤16；角色 `role`∈{主角,反派,配角}、`gender`∈{男,女,空}；**角色 `appearance` 非空**（v1.3.1 追加三：入镜角色须有可生图外观；从未露面的画外音角色允许留空，工具无法机械判别，报错时人工确认）；`looks`≤6 且每套含 `name`/`appearance`；禁止 `source`/`frozen`/`sourceLine`/`evidence` 等画布未定义字段；`characters` 与 `scenes` 至少一个非空。 |
+| `shots` | 分镜 JSON | 顶层仅 `shots`/`cast`/`episode`；单集≤240 镜；每镜 14 字段齐全；`shotSize` 五枚举、`camera` 九枚举、`transition`∈{cut,fadeblack,fadewhite}；`durationSeconds` 在 1–60（小说/剧本模式另须不低于节奏档下限，由画布按素材类型判定）；`sourceQuote`≤300 字；`cast` 的 `kind`∈{character,prop,scene,look}，`look` 类须含造型名与非空 `appearance`，非 `look` 类不得填造型名；**本集有台词的 cast 新角色 `voice` 非空**（v1.3.1 追加三：按 shots 的 speaker+dialogue 汇总发声名单核对；旁白除外）。 |
 | `prompt` | 段提示词纯文本 | 首行段标题、第二行参数行（总时长/画幅/画风/声音模式/无字幕/镜头数）；核心章节【视觉与首帧】【场景布局、人物站位与机位轴线】【声音】；镜头块时间码 `SS.hh—SS.hh秒` 起止正常且递增；禁止 `@图片`/`@视频`/`@音频`/`REF-`/`PLAN-` 等本画布不支持的标签。 |
 
 ### 选项

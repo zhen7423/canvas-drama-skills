@@ -140,6 +140,9 @@ def check_bible(data: dict, partial: bool) -> list[str]:
                     fail(errors, f"角色 {item.get('name')} role 非法：{item.get('role')!r}")
                 if item.get("gender", "") not in GENDERS:
                     fail(errors, f"角色 {item.get('name')} gender 非法：{item.get('gender')!r}")
+                # v1.3.1 追加三：入镜角色外观一律非空（画外音角色无法机械判别，留人工复核）
+                if not str(item.get("appearance", "")).strip():
+                    fail(errors, f"角色 {item.get('name')} appearance 为空（入镜角色须有可生图外观；仅从未露面的画外音角色允许留空，请人工确认）")
                 looks = item.get("looks", [])
                 if not isinstance(looks, list):
                     fail(errors, f"角色 {item.get('name')} looks 必须是数组")
@@ -206,6 +209,14 @@ def check_shots(data: dict) -> list[str]:
             fail(errors, f"第{i}镜 imagePrompt 不能为空")
         if not shot.get("action"):
             fail(errors, f"第{i}镜 action 不能为空")
+    # v1.3.1 追加三：有台词的角色声线不留空（圣经与 cast 合并核对）
+    speaking: set[str] = set()
+    for shot in shots:
+        if isinstance(shot, dict):
+            speaker = str(shot.get("speaker", "")).strip()
+            dialogue = str(shot.get("dialogue", "")).strip()
+            if speaker and dialogue and speaker != "旁白":
+                speaking.add(speaker)
     cast = data.get("cast", [])
     if not isinstance(cast, list):
         fail(errors, "cast 必须是数组")
@@ -225,6 +236,9 @@ def check_shots(data: dict) -> list[str]:
                 fail(errors, f"cast[{i}] 是 look 但缺 appearance（画布会丢弃无外观的新造型）")
         elif item.get("look"):
             fail(errors, f"cast[{i}] 填了 look 名但 kind 不是 look：{item.get('kind')!r}")
+        if item.get("kind") == "character" and str(item.get("name", "")).strip() in speaking:
+            if not str(item.get("voice", "")).strip():
+                fail(errors, f"cast[{i}] 角色 {item.get('name')} 在本集有台词但 voice 为空（声线进入视频提示词角色参考行，留空会导致配音随机换嗓）")
     return errors
 
 
