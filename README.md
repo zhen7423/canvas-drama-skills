@@ -8,10 +8,10 @@
 
 | 技能 | 工序 | 版本 | 读取 | 产出 |
 | --- | --- | --- | --- | --- |
-| [`canvas-episode-planning`](canvas-episode-planning/) | 分集规划 | 1.4.0 | 章节原文、上一集结尾悬念、圣经摘要、单集时长 | `episodes[]`：`title` / `chapters` / `synopsis` / `hook` / `cliffhanger`，按章节切分时附 `sourceWindows` |
-| [`canvas-asset-extraction`](canvas-asset-extraction/) | 资产提取 | 1.4.0 | 小说抽样或本集原文、已有圣经、待补全名单 | 作品圣经 9 个根字段；补全模式只输出 `characters` / `props` / `scenes` |
-| [`canvas-storyboard-split`](canvas-storyboard-split/) | 分镜拆分 | 1.4.0 | 单集素材（小说 / 剧本 / 已有分镜）、角色表、道具表、场景表、世界锚卡 | `shots[]`（14 字段，≤240 镜）与 `cast[]`（本集新登场资产） |
-| [`canvas-video-prompt-seedance25`](canvas-video-prompt-seedance25/) | 视频提示词 | 1.4.0 | 段素材稿、可发送参考图清单、声音模式、篇幅额度、上一段末镜记录 | 可直接发送给 Seedance 2.5 的多镜头段提示词正文 |
+| [`canvas-episode-planning`](canvas-episode-planning/) | 分集规划 | 1.5.0 | 章节原文、上一集结尾悬念、圣经摘要、单集时长 | `episodes[]`：`title` / `chapters` / `synopsis` / `hook` / `cliffhanger`，按章节切分时附 `sourceWindows` |
+| [`canvas-asset-extraction`](canvas-asset-extraction/) | 资产提取 | 1.5.0 | 小说抽样或本集原文、已有圣经、待补全名单 | 作品圣经 9 个根字段；补全模式只输出 `characters` / `props` / `scenes` |
+| [`canvas-storyboard-split`](canvas-storyboard-split/) | 分镜拆分 | 1.5.0 | 单集素材（小说 / 剧本 / 已有分镜）、角色表、道具表、场景表、世界锚卡 | `shots[]`（14 字段，≤240 镜）与 `cast[]`（本集新登场资产） |
+| [`canvas-video-prompt-seedance25`](canvas-video-prompt-seedance25/) | 视频提示词 | 1.5.0 | 段素材稿、可发送参考图清单、声音模式、篇幅额度、上一段末镜记录 | 可直接发送给 Seedance 2.5 的多镜头段提示词正文 |
 
 ```
 小说章节
@@ -35,10 +35,10 @@
 
 [`packages/`](packages/) 内是各技能的最新版导入包，包内为 `SKILL.md` + `references/*.md`：
 
-- `canvas-episode-planning-v1.4.0.zip`
-- `canvas-asset-extraction-v1.4.0.zip`
-- `canvas-storyboard-split-v1.4.0.zip`
-- `canvas-video-prompt-seedance25-v1.4.0.zip`
+- `canvas-episode-planning-v1.5.0.zip`
+- `canvas-asset-extraction-v1.5.0.zip`
+- `canvas-storyboard-split-v1.5.0.zip`
+- `canvas-video-prompt-seedance25-v1.5.0.zip`
 
 在画布技能库中逐个导入，然后在项目的制作台设置里，把四道写作工序分别选为对应技能。
 
@@ -84,7 +84,32 @@ python _tools/check_canvas_skill_output.py prompt segment.txt [--max-chars N]
 
 ## 版本记录
 
-### v1.4.0（当前版本）
+### v1.5.0（当前版本）
+
+围绕**并行出片**（同一段内的多段提示词同时独立生成、段间不接力直接硬切）统一站位口径，并修复三路复查发现的口径漂移。四个技能版本号统一为 1.5.0。
+
+**视频提示词 `canvas-video-prompt-seedance25`**
+
+- [SKILL.md](canvas-video-prompt-seedance25/SKILL.md) 新增「并行出片站位规范」：段首一行式站位声明（每人「画面位置＋依托物＋朝向＋姿态＋手头事务」、附轴线行、全员原位无位移）、单一方位权威（镜行只写依托物锚与位移增量，不再复述绝对画面左右）、首镜人物锚带归属局部（禁悬空指代）、摆位必入画、站位恒定（跨段硬切不重掷：素材稿写了位移按稿渲染，没写位移则位置朝向依托物沿用素材稿的跨段站位账）。
+- [模型行为对策](canvas-video-prompt-seedance25/references/model-behavior.md)「位置不合并」补并行段例外：绝对画面左右由段首站位声明承担，镜行只写前后景与间隔陈设。
+- 交付自检与反模式同步：并行段 5 项额外自检；新增反模式"镜行复述段首绝对画面左右"；跨段收势承接注明并行段不适用。
+
+**分镜拆分 `canvas-storyboard-split`**
+
+- `imagePrompt` 站位起幅升级为「画面位置（左/右/中）＋依托物＋朝向」粒度（如"画面左·背靠石柱·侧身朝右"），禁"站在旁边"类悬空描述；多人同场写明各人画面位置，供下游视频提示词按站位声明直接渲染。
+- 转场节明确：同场景不连续节拍同样默认 `cut`，不写接力或走位衔接镜（配合并行出片各段独立生成）。
+
+**资产提取 `canvas-asset-extraction`**
+
+- `looks` 收录口径与边缘实体细则对齐：只收原文明示且被叙事明确标记或跨多场持续/反复重现的造型变化，一次性场景级小改动不进。
+- 道具建档判据明确：入画 ≥2 次必要，功能判据仅用于 ≥20 件时的保留取舍。
+- 方法清单"角色六要素"更正为"角色四要素"；设计项归属表述补全（设计只落在角色 `appearance` 与发声角色的 `voice`）。
+
+**分集规划 `canvas-episode-planning`**
+
+- 主文补齐跨集长线悬念账：任一集结束时 ≥2 条未解长线问题、本集至少新增或推进 1 条、跨度 ≥5 集、不得连续 ≥8 集不提醒，与分集决策手册口径一致。
+
+### v1.4.0
 
 针对实拍反馈的两类高频废片——**两人同框被合成一张脸**、**打戏切镜动作断掉**——补上跨镜身份锁与动作接力，四个技能版本号统一。
 
