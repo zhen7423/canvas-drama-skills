@@ -8,12 +8,12 @@
 
 | 技能 | 工序 | 版本 | 读取 | 产出 |
 | --- | --- | --- | --- | --- |
-| [`canvas-episode-planning`](canvas-episode-planning/) | 分集规划 | 1.5.0 | 章节原文、上一集结尾悬念、圣经摘要、单集时长 | `episodes[]`：`title` / `chapters` / `synopsis` / `hook` / `cliffhanger`，按章节切分时附 `sourceWindows` |
-| [`canvas-asset-extraction`](canvas-asset-extraction/) | 资产提取 | 1.5.0 | 小说抽样或本集原文、已有圣经、待补全名单 | 作品圣经 9 个根字段；补全模式只输出 `characters` / `props` / `scenes` |
-| [`canvas-storyboard-split`](canvas-storyboard-split/) | 分镜拆分 | 1.5.0 | 单集素材（小说 / 剧本 / 已有分镜）、角色表、道具表、场景表、世界锚卡 | `shots[]`（14 字段，≤240 镜）与 `cast[]`（本集新登场资产） |
-| [`canvas-video-prompt-seedance25`](canvas-video-prompt-seedance25/) | 视频提示词 | 1.5.0 | 段素材稿、可发送参考图清单、声音模式、篇幅额度、上一段末镜记录 | 可直接发送给 Seedance 2.5 的多镜头段提示词正文 |
+| [`canvas-episode-planning`](canvas-episode-planning/) | 分集规划 | 1.6.0 | 章节原文、上一集结尾悬念、圣经摘要、单集时长 | `episodes[]`：`title` / `chapters` / `synopsis` / `hook` / `cliffhanger`，按章节切分时附 `sourceWindows` |
+| [`canvas-asset-extraction`](canvas-asset-extraction/) | 资产提取 | 1.6.0 | 小说抽样或本集原文、已有圣经、待补全名单 | 作品圣经 9 个根字段；补全模式只输出 `characters` / `props` / `scenes` |
+| [`canvas-storyboard-split`](canvas-storyboard-split/) | 分镜拆分 | 1.6.0 | 单集素材（小说 / 剧本 / 已有分镜）、角色表、道具表、场景表、世界锚卡 | `shots[]`（14 字段，≤240 镜）与 `cast[]`（本集新登场资产） |
+| [`canvas-video-prompt-seedance25`](canvas-video-prompt-seedance25/) | 视频提示词 | 1.6.0 | 段素材稿、可发送参考图清单、声音模式、篇幅额度、上一段末镜记录 | 可直接发送给 Seedance 2.5 的多镜头段提示词正文 |
 | [`novel-compliance-rewrite`](novel-compliance-rewrite/) | 小说合规改造（管线前置） | 1.0.0 | 小说全文（txt）、章节范围、平台红线与法规自查表 | 合规处理稿 txt + 改编红线台账 + 术语更名表 + 合规处理报告 |
-| [`canvas-cover-prompt`](canvas-cover-prompt/) | 封面提示词 | 1.0.0 | 画幅锁、风格锁三块（风格名／画质块／负面块）、标题文案、角色定妆卡与场景四视图卡**或用户直接提供的角色图片** | 每件封面一卡：【封面参考上传】行 + 六段出图 prompt + 标题备选 + 崩字三级兜底（`prompts_only`，不出成品图）；图片路径先建图析卡再成稿 |
+| [`canvas-cover-prompt`](canvas-cover-prompt/) | 封面提示词 | 1.1.0 | 画幅锁、风格锁三块（风格名／画质块／负面块）、标题文案、角色定妆卡与场景四视图卡**或用户直接提供的角色图片** | 每件封面一卡：【封面参考上传】行 + 六段出图 prompt + 标题备选 + 崩字三级兜底（`prompts_only`，不出成品图）；图片路径先建图析卡再成稿 |
 
 ```
 小说章节
@@ -41,11 +41,11 @@
 
 [`packages/`](packages/) 内是各技能的最新版导入包，包内为 `SKILL.md` + `references/*.md`：
 
-- `canvas-episode-planning-v1.5.0.zip`
-- `canvas-asset-extraction-v1.5.0.zip`
-- `canvas-storyboard-split-v1.5.0.zip`
-- `canvas-video-prompt-seedance25-v1.5.0.zip`
-- `canvas-cover-prompt-v1.0.0.zip`
+- `canvas-episode-planning-v1.6.0.zip`
+- `canvas-asset-extraction-v1.6.0.zip`
+- `canvas-storyboard-split-v1.6.0.zip`
+- `canvas-video-prompt-seedance25-v1.6.0.zip`
+- `canvas-cover-prompt-v1.1.0.zip`
 - `novel-compliance-rewrite-v1.0.0.zip`
 
 在画布技能库中逐个导入，然后在项目的制作台设置里，把四道写作工序分别选为对应技能；封面提示词是选件，按需单独调用。
@@ -104,11 +104,13 @@ python _tools/check_canvas_skill_output.py prompt segment.txt [--max-chars N]
 - **交付合规**：第26条外文加中文字幕、第27条片头标注剧名与许可证号、第34条 AI 每集明显位置标识、第10条禁 AI 换脸盗声。
 - **实战案例**：[`examples/case-wuxian-fuhuo.md`](novel-compliance-rewrite/examples/case-wuxian-fuhuo.md) 记录《无限复活》1–83 章（21.5 万字）的真实处理：整行重写 163 条、词表命中 939、改动 679 行、残留 0、对齐错位 0、与人工定稿逐行差异 0。
 
-### v1.5.0（当前版本）
+### v1.6.0（当前版本）
 
-围绕**并行出片**（同一段内的多段提示词同时独立生成、段间不接力直接硬切）统一站位口径，并修复三路复查发现的口径漂移。四个管线技能版本号统一为 1.5.0；封面提示词 `canvas-cover-prompt` 作为选件工序加入，独立版本 1.0.0。
+法规合规升级：依据《微短剧发展管理办法》（总局令第16号，2026-09-01施行）及2026-12-01专项治理推进会部署，将新表三档判定（禁拍13项/备案审核1项/压量5项）与法规红线23条按工序职责补进五个技能。四个管线技能版本号统一为 1.6.0；封面提示词独立版本升至 1.1.0。字段契约、枚举、上限不变。详见下方「四、法规合规升级」。
 
-v1.5.0 发布后另有四批方法层增补，按约定**不改版本号**，详见下方「v1.5.0 后续增补」。
+v1.5.0 发布后另有三批方法层增补（对白密度优化/平台内容红线/学段上移映射），按当时约定不改版本号，详见下方「v1.5.0 后续增补」。第四批法规合规升级已纳入本版 v1.6.0。
+
+### v1.5.0
 
 **视频提示词 `canvas-video-prompt-seedance25`**
 
@@ -131,9 +133,9 @@ v1.5.0 发布后另有四批方法层增补，按约定**不改版本号**，详
 
 - 主文补齐跨集长线悬念账：任一集结束时 ≥2 条未解长线问题、本集至少新增或推进 1 条、跨度 ≥5 集、不得连续 ≥8 集不提醒，与分集决策手册口径一致。
 
-### v1.5.0 后续增补（不改版本号）
+### v1.5.0 后续增补（前三批不改版本号，第四批已纳入 v1.6.0）
 
-以下四批只改方法层与红线，字段契约、枚举、上限一律不动，五个技能的 `version` 保持原值。
+以下前三批只改方法层与红线，字段契约、枚举、上限一律不动。第四批法规合规升级已随 v1.6.0 发布。
 
 **一、对白密度优化（分镜拆分 / 视频提示词 / 分集规划）**
 
