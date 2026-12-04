@@ -21,18 +21,18 @@ $S  = "D:\Workspace\AI漫剧\SKILL\canvas-drama-skills\novel-compliance-rewrite\
 
 # ② 人工建台账后，构建改写稿
 & $PY -X utf8 "$S\build.py" --src "<原著.txt>" --dst "<小说-改.txt>" `
-    --chapters 1-83 --rules "~work\rules.tsv" --lines "~work\line_map.tsv"
+    --chapters 1-83 --rules "~work\rules.tsv" --lines "~work\line_map.tsv" --indent
 
 # ③ 双闸门校验
 & $PY -X utf8 "$S\check_align.py" --src "<原著.txt>" --lines "~work\line_map.tsv"
-& $PY -X utf8 "$S\audit.py" --file "<小说-改.txt>"
+& $PY -X utf8 "$S\audit.py" --file "<小说-改.txt>" --expect-chapters 83
 
 # ④ 生成报告
 & $PY -X utf8 "$S\report.py" --src "<原著.txt>" --dst "<小说-改.txt>" `
     --lines "~work\line_map.tsv" --rules "~work\rules.tsv" --out "<合规处理报告.md>"
 ```
 
-**通过判据**：`疑似错位 0` + `残留 {}` + `重复行号 []`，且已人工抽读重灾章。
+**通过判据**：`疑似错位 0` + `残留 {}` + `相邻重复行 0` + `重复行号 []`（build 输出），且已人工抽读重灾章。
 有历史定稿时追加**逐行 diff**（判据：差异行数 0）——语感别扭、子串污染、术语混用只有比对能发现。
 
 ## 回归验收

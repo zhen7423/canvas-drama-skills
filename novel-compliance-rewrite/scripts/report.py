@@ -36,6 +36,7 @@ def main():
     ap.add_argument('--out', required=True)
     ap.add_argument('--title', default='本项目')
     ap.add_argument('--chapters', default='all')
+    ap.add_argument('--scenes', default='')
     ap.add_argument('--residue', default=os.path.join(DATA, 'residue.default.txt'))
     a = ap.parse_args()
 
@@ -45,13 +46,16 @@ def main():
 
     n_over = 0
     tags = collections.Counter()
+    over_entries = []
     if a.lines and os.path.exists(a.lines):
         for ln in read_lines(a.lines):
             if ln.strip() and not ln.lstrip().startswith('#'):
                 p = ln.split('\t')
                 if len(p) >= 2 and p[0].strip().isdigit():
                     n_over += 1
-                    tags[p[2] if len(p) > 2 else 'L1'] += 1
+                    tag = p[2] if len(p) > 2 else 'L1'
+                    tags[tag] += 1
+                    over_entries.append((int(p[0].strip()), p[1], tag))
 
     n_rules = 0
     renames = []
@@ -59,6 +63,7 @@ def main():
     if a.rules:
         rule_paths.append(a.rules)
     src_lines = read_lines(a.src) if os.path.exists(a.src) else []
+    src_full = list(src_lines)
     # 只统计【改造范围内】的原文，避免把后续章节的词频算进来
     rng = None
     if a.chapters and a.chapters != 'all':
@@ -111,44 +116,67 @@ def main():
         seen.add((o, n))
         uniq.append((o, n, cs, cd))
 
+    n_scene = 0
+    if a.scenes and os.path.exists(a.scenes):
+        for ln in read_lines(a.scenes):
+            if ln.strip() and not ln.lstrip().startswith('#'):
+                p = ln.split('\t')
+                if len(p) >= 3 and p[0].strip().isdigit() and p[1].strip().isdigit():
+                    n_scene += 1
+
     L = []
     L.append('# 《%s》合规处理报告\n' % a.title)
     L.append('- 原文：`%s`（未改动）' % a.src)
     L.append('- 处理稿：`%s`' % a.dst)
     L.append('- 规模：%d 行、约 %.1f 万字、%d 章\n' % (len(dst), len(text.replace('\n', '')) / 10000, len(chs)))
-    L.append('## 一、三层处理方式\n')
+    L.append('## 一、覆盖范围\n')
+    L.append('- 处理章节：%s' % ('第 %s 章' % a.chapters if a.chapters and a.chapters != 'all' else '全书（%d 章）' % len(chs)))
+    L.append('- 原文 %d 行（未改动）→ 处理稿 %d 行' % (len(src_full), len(dst)))
+    L.append('- 覆盖手段：L1 整行重写 %d 行 / L2 场景改写 %d 段 / L3 词句替换 %d 条 / L0 保护\n' % (n_over, n_scene, n_rules))
+    L.append('## 二、三层处理方式与规模\n')
     L.append('| 层级 | 手段 | 规模 | 适用 |')
     L.append('|---|---|---|---|')
     L.append('| L1 | 整行重写（line_map.tsv） | %d 行 | 词表无法安全替换的句子/段落 |' % n_over)
+    L.append('| L2 | 场景改写（scene_map.tsv） | %d 段 | 灭门/行刑/吸食等整段违规场景 |' % n_scene)
     L.append('| L3 | 词句替换（rules.tsv） | %d 条规则 | 脏话、违禁品、称谓、恐怖词 |' % n_rules)
     L.append('| L0 | 保护规则（Z 标签恒等映射） | — | 防止「妈的」污染「妈妈」 |\n')
-    L.append('## 二、术语更名与替换统计\n')
-    L.append('> 「原文出现」= 该词在原著中的次数（即实际替换量）；「改稿出现」= 替换词在成品中的总次数（含原生用法）。\n')
-    L.append('| 原词 | 处理稿 | 原文出现 | 改稿出现 |')
+    L.append('## 三、术语更名与替换统计\n')
+    L.append('> 「原著出现」= 该词在原著中的次数（含被更长规则覆盖、未实际替换的部分，不等于实际替换量）；「改稿出现」= 替换词在成品中的总次数（含原生用法）。\n')
+    L.append('| 原词 | 处理稿 | 原著出现 | 改稿出现 |')
     L.append('|---|---|---|---|')
     for o, n, cs, cd in uniq[:40]:
         L.append('| %s | %s | %d | %d |' % (o, n, cs, cd))
     L.append('')
-    L.append('## 三、红线自检对照\n')
+    L.append('## 四、重点段落前后对照\n')
+    L.append('> 取 L1 整行重写前 %d 条（原文行号 → 改后全文）；完整对照见 line_map.tsv 与逐行 diff。\n' % min(20, len(over_entries)))
+    for rn, newtext, tag in over_entries[:20]:
+        orig = src_full[rn - 1].strip() if 0 < rn <= len(src_full) else '（行号越界，查 check_align）'
+        L.append('- **行 %d**（%s）' % (rn, tag))
+        L.append('  - 原文：%s' % orig)
+        L.append('  - 改后：%s' % newtext.strip())
+    L.append('')
+    L.append('## 五、红线自检对照\n')
     L.append('| 红线条款 | 处理策略 |')
     L.append('|---|---|')
     L.append('| 4.1 血腥 | 留白法：删器官+损伤动词组合，保留计数与节奏 |')
     L.append('| 4.2 恶心行径 | 整段删除（无等价改写） |')
     L.append('| 2.5 教唆/私刑 | 规则法：失能+移交官方，主角不主动致死 |')
     L.append('| 3.1/3.2 迷信 | 术语架空：鬼→异能概念 |')
-    L.append('| 2.4 违规品 | 后果法：架空物质，只留后果并由官方定性 |')
+    L.append('| 2.5 违禁品 | 后果法：架空物质，只留后果并由官方定性 |')
     L.append('| 2.1 侮辱 | 脏话全零；肢体羞辱限次限时 |')
-    L.append('| 9.1 剧名/简介 | 见项目 `02-大纲\\剧名与简介.md`，须五处同改 |\n')
-    L.append('## 四、自动化校验\n')
+    L.append('| 9.1 剧名/简介 | 见 references/title-shell-rules.md §五 五处同改清单 |\n')
+    L.append('## 六、数量核对（自动化校验）\n')
     L.append('- 高危残留词扫描：**%s**' % (dict(resid) if resid else '0'))
     L.append('- 章节完整性：%d 章%s' % (len(chs), ('（%s → %s）' % (chs[0], chs[-1])) if chs else ''))
     L.append('- 逐行重写：%d 条（须另跑 check_align.py 确认错位 0）\n' % n_over)
-    L.append('## 五、复现命令\n')
+    L.append('## 七、复现命令\n')
     L.append('```')
-    L.append('python -X utf8 scripts\\build.py --src "%s" --dst "%s" --lines "%s" --rules "%s"'
-             % (a.src, a.dst, a.lines, a.rules))
+    _cn = [int(re.match(r'^第(\d+)章', c).group(1)) for c in chs if re.match(r'^第(\d+)章', c)]
+    _chap = a.chapters if a.chapters and a.chapters != 'all' else (('%d-%d' % (_cn[0], _cn[-1])) if _cn else 'all')
+    L.append('python -X utf8 scripts\\build.py --src "%s" --dst "%s" --lines "%s" --rules "%s" --chapters %s --indent'
+             % (a.src, a.dst, a.lines, a.rules, _chap))
     L.append('python -X utf8 scripts\\check_align.py --src "%s" --lines "%s"' % (a.src, a.lines))
-    L.append('python -X utf8 scripts\\audit.py --file "%s"' % a.dst)
+    L.append('python -X utf8 scripts\\audit.py --file "%s" --expect-chapters %d' % (a.dst, len(chs)))
     L.append('```')
 
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)

@@ -1,8 +1,19 @@
 # 本地工作脚本与审计过程文档，不公开
 _work/
+docs/
+findings/
 核对报告-*.md
 _终审交付-*.md
-_tools/__pycache__/
+
+# _tools 只发布 README 与预检脚本，其余为本地临时脚本
+_tools/*
+!_tools/README.md
+!_tools/check_canvas_skill_output.py
+!_tools/verify_v180.py
+
+# Python 缓存
+__pycache__/
+*.pyc
 
 # 导入包只发布各技能最新版本
 packages/*
