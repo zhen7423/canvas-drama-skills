@@ -8,11 +8,11 @@
 
 | 技能 | 工序 | 版本 | 读取 | 产出 |
 | --- | --- | --- | --- | --- |
-| [`canvas-episode-planning`](canvas-episode-planning/) | 分集规划 | 1.6.0 | 章节原文、上一集结尾悬念、圣经摘要、单集时长 | `episodes[]`：`title` / `chapters` / `synopsis` / `hook` / `cliffhanger`，按章节切分时附 `sourceWindows` |
-| [`canvas-asset-extraction`](canvas-asset-extraction/) | 资产提取 | 1.6.0 | 小说抽样或本集原文、已有圣经、待补全名单 | 作品圣经 9 个根字段；补全模式只输出 `characters` / `props` / `scenes` |
-| [`canvas-storyboard-split`](canvas-storyboard-split/) | 分镜拆分 | 1.7.0 | 单集素材（小说 / 剧本 / 已有分镜）、角色表、道具表、场景表、世界锚卡 | `shots[]`（14 字段，≤240 镜）与 `cast[]`（本集新登场资产） |
-| [`canvas-video-prompt-seedance25`](canvas-video-prompt-seedance25/) | 视频提示词 | 1.7.0 | 段素材稿、可发送参考图清单、声音模式、篇幅额度、上一段末镜记录 | 可直接发送给 Seedance 2.5 的多镜头段提示词正文 |
-| [`novel-compliance-rewrite`](novel-compliance-rewrite/) | 小说合规改造（管线前置） | 1.0.0 | 小说全文（txt）、章节范围、平台红线与法规自查表 | 合规处理稿 txt + 改编红线台账 + 术语更名表 + 合规处理报告 |
+| [`canvas-episode-planning`](canvas-episode-planning/) | 分集规划 | 1.7.0 | 章节原文、上一集结尾悬念、圣经摘要、单集时长 | `episodes[]`：`title` / `chapters` / `synopsis` / `hook` / `cliffhanger`，按章节切分时附 `sourceWindows` |
+| [`canvas-asset-extraction`](canvas-asset-extraction/) | 资产提取 | 1.7.0 | 小说抽样或本集原文、已有圣经、待补全名单 | 作品圣经 9 个根字段；补全模式只输出 `characters` / `props` / `scenes` |
+| [`canvas-storyboard-split`](canvas-storyboard-split/) | 分镜拆分 | 1.8.0 | 单集素材（小说 / 剧本 / 已有分镜）、角色表、道具表、场景表、世界锚卡 | `shots[]`（14 字段，≤240 镜）与 `cast[]`（本集新登场资产） |
+| [`canvas-video-prompt-seedance25`](canvas-video-prompt-seedance25/) | 视频提示词 | 1.8.0 | 段素材稿、可发送参考图清单、声音模式、篇幅额度、上一段末镜记录 | 可直接发送给 Seedance 2.5 的多镜头段提示词正文 |
+| [`novel-compliance-rewrite`](novel-compliance-rewrite/) | 小说合规改造（管线前置） | v2.1 | 小说全文（txt）、章节范围、平台红线与法规自查表 | 合规处理稿 txt + 改编红线台账 + 术语更名表 + 合规处理报告 |
 | [`canvas-cover-prompt`](canvas-cover-prompt/) | 封面提示词 | 1.1.0 | 画幅锁、风格锁三块（风格名／画质块／负面块）、标题文案、角色定妆卡与场景四视图卡**或用户直接提供的角色图片** | 每件封面一卡：【封面参考上传】行 + 六段出图 prompt + 标题备选 + 崩字三级兜底（`prompts_only`，不出成品图）；图片路径先建图析卡再成稿 |
 
 ```
@@ -39,14 +39,14 @@
 
 ### 方式一：导入 zip 包
 
-[`packages/`](packages/) 内是各技能的最新版导入包，包内为 `SKILL.md` + `references/*.md`：
+历史发布曾提供 `packages/` 导入包（当前仓库未保留该目录）。**最新规则以仓库目录为准**，需要 zip 时按下方清单自行打包（包内为 `SKILL.md` + `references/*.md`，novel-compliance-rewrite 另含 `scripts/` 与 `templates/`）：
 
-- `canvas-episode-planning-v1.6.0.zip`
-- `canvas-asset-extraction-v1.6.0.zip`
-- `canvas-storyboard-split-v1.6.0.zip`
-- `canvas-video-prompt-seedance25-v1.6.0.zip`
-- `canvas-cover-prompt-v1.1.0.zip`
-- `novel-compliance-rewrite-v1.0.0.zip`
+- `canvas-episode-planning`（1.7.0）
+- `canvas-asset-extraction`（1.7.0）
+- `canvas-storyboard-split`（1.8.0）
+- `canvas-video-prompt-seedance25`（1.8.0）
+- `canvas-cover-prompt`（1.1.0）
+- `novel-compliance-rewrite`（v2.1）
 
 在画布技能库中逐个导入，然后在项目的制作台设置里，把四道写作工序分别选为对应技能；封面提示词是选件，按需单独调用。
 
@@ -83,14 +83,39 @@ python _tools/check_canvas_skill_output.py prompt segment.txt [--max-chars N]
 
 ## 方法参考来源
 
-四个管线技能的方法层细化参考了以下两个开源短剧技能库（只吸收创作与镜头方法，输出格式、字段契约与工序边界完全独立，技能文件内不含任何第三方标签体系）：
+管线技能的方法层细化参考了以下开源短剧技能库与本地方法库（只吸收创作、合规与镜头方法，输出格式、字段契约与工序边界完全独立，技能文件内不含任何第三方标签体系）：
 
-| 参考库 | GitHub |
+| 参考库 | 位置 |
 | --- | --- |
 | 漫剧老李技能套装（manju-laoli-skill） | <https://github.com/lixiaoxiao9888-create/manju-laoli-skill> |
 | drama-skills 短剧技能集 | <https://github.com/zenstory-ai/drama-skills> |
+| short-drama-factory v6.0（抖音/红果爆款短剧工业化编剧系统） | 本地 `D:\Workspace\AI漫剧\SKILL\short-drama-factory`（v1.8.0 批次主要参考：合规增补红线/恶行受惩节奏/价值落点/网文改编五步/情绪契约单元链/断章时机公式/台词质量诊断/保护性反例） |
 
 ## 版本记录
+
+### v1.8.0（当前版本）
+
+**合规 + 剧本改编双线升级**：参考本地 `short-drama-factory` v6.0 方法库（2026-12 专项治理口径），按用户确认的四项决策执行——A+B 全做、删除缺失的 examples 引用（不虚构案例）、只守国内单轨（不加海外开关）、扩现有 references（不新建文件）。字段契约、枚举、上限、预检脚本均未改；单轮交付纪律不变。
+
+**合规侧（P0，五技能同步）**
+
+- **增补红线五项 + 提级审核口径**（标注【增补】，不在原平台建议表内但按同等级执行）：军警公职形象（禁系统性抹黑/买通法官官匪勾结；个体违法须有追责闭环；架空化不豁免）、隐私人肉（真实身份证号/手机号/住址/车牌禁入画面与道具；人肉开盒不作爽点）、儿童萌宝工具人（禁卷入成人争产下毒陷害/低俗台词/复仇工具人）、赌博出千手法、恶意虐待动物；另吸收"未成年主角或中小学校园核心场景一律提级审核"口径（应对＝学段上移+正向求助）。落点：[redline-catalog](novel-compliance-rewrite/references/redline-catalog.md) 新增 §2.6/§2.7 及 §六/§七/2.5 补行；三份 [platform-compliance](canvas-episode-planning/references/platform-compliance.md) 增补小节；资产 SKILL.md 外观设定层四子条；分镜/视频主文红线节、反模式、交付自检同步。
+- **恶行受惩节奏闸**：反派恶行 ≤3 集内遭阶段性反击或法律/公论惩治，严禁连续 4 集以上只虐不反击造成绝望致郁；与既有"避免过多类不得连续 ≥3 集主冲突"互补（前者管同类桥段密度，本闸管单向受虐时长）。分集内部记恶行集→受惩集间隔账；分镜/视频不用慢镜重播连排拉长受虐段。
+- **价值落点自检（全量人审口径）**：每单元闭环与批末结果句必答"观众除了出气带走了什么正向价值"（思想引领/道德培育/文化传承/现实共情至少一项）；防成瘾去利诱（禁诱导刷时长/领现金话术）。台账模板加价值落点栏。
+- **剧壳热词堆砌禁令**：title 禁霸总/龙王/神豪/闪婚/重生/逆袭/甜宠/穿越/校霸标签词堆砌，改具体人物/职业/物件/生活情境（《老巷面馆的招牌》式）。
+- **改写手法扩到八种**：[rewrite-playbook](novel-compliance-rewrite/references/rewrite-playbook.md) 新增手法七筹码置换法（炫富羞辱筹码→手艺招牌/专利归属/合同违约/法律维权等现实利害，整场 L1/L2 重写）与手法八军警形象改写法（系统性抹黑→具体个案+体制内正义在场；私刑即正义→制伏取证扭送+司法结局）。
+- **观察词表扩充**：[watch.default.txt](novel-compliance-rewrite/scripts/data/watch.default.txt) 尾部追加 5 组 27 词（军警形象/隐私人肉/儿童工具人/赌博出千/虐待动物）；residue 强禁词表不动（叙事必需词禁入原则保持）。
+- **examples 缺失修复**：`novel-compliance-rewrite/examples/case-wuxian-fuhuo.md` 实际不存在，SKILL.md 目录树与本 README 的引用已删除；《无限复活》验收数据（11001 行/21.6 万字/83 章/整行重写 163/残留 0/错位 0/diff 0）保留为历史运行结果，复现命令见 SKILL.md §六。
+
+**改编侧（P1，分集规划 + 分镜拆分）**
+
+- [episode-craft](canvas-episode-planning/references/episode-craft.md) 新增 §十五~§十八：**网文改编五步流水线**（情绪线表/人物功能表/流派判定→砍并四刀→1 集=1 关系质变节点不是 1 章→单元化回合化→容量账；改编红线四条：核心执念不可改/名场面对白不整段照搬/世界观说明改视觉化冲突/超 200 章第一版只改前 1/3+最强 20 名场面）；**情绪契约与单元链**（换矛盾不换情绪/单元帽漫剧折算约 10~18 集/证据烈度与反驳成本六档双升/攻守转换/三缝合一/L1~L4 被看见圈层阶梯，每升一单元必跃升一级严禁退回重复打脸）；**断章时机公式**（掉马前一秒/绝命悬停/反差金句落地[生活化短句 5~11 字优先]/绝境二选一/情绪切黑＋漫剧专用宝物认主/系统弹窗；统一不用悬念问句断章）；**免费广告分账多季 IP 变体**（漫剧默认商业模式：不设付费墙，蓄水靠世界观悬念而非情绪卡点，季终大断章引导下一季；多季≠注水许可证）。
+- [genre-playbook](canvas-episode-planning/references/genre-playbook.md)：女频复仇双轨细化为 A/B 逐集排法表（A 掀桌剥皮型 E3 只结表层账严禁 3 集演完终局；B 蓄力刀人回放型 E1 不可逆切割不能光哭不反制）；实权三角补圈层跃升（对手实权/杀手锏/见证方三角同步换量级）；新增情绪契约速查表 6 赛道。
+- [first-episode](canvas-episode-planning/references/first-episode.md) 新增 §六§七：**前三集骨架**（E1 受害损失+立场双重锁定/E2 证据回放考验递进/E3 冲突升级；物证叙事/质疑者配角/独白当情绪引导器/断章不用悬念问句）；**极速进场五步拍点**（视觉砸脸→前几句亮算盘→施压逼死角→半场首反制→见血+破门钩；拍点比例是结构不是秒数，按画布注入时长等比伸缩不硬套外部档位）；行动坚持型变体（囤货流/预知灾变，主角存在辩解＝跑型）。
+- [dialogue-rhythm](canvas-storyboard-split/references/dialogue-rhythm.md) 新增 §八~§十：**台词质量诊断**（语言指纹/反向灌输死刑/气口硬上限 25 字与现有 15 字切镜建议衔接/物证+大白话同轮直给/设定词当句人话翻译/快慢变速句群）；**心声独白五类白名单**（委屈立住/点题转折/立人设/心事外化/年龄时间锚；金手指设定揭示不借独白）＋口诀"独白写具体的账不写抽象的情绪"＋位置纪律（压力顶点之后 0.5 秒）；**括号套话禁令**（禁眼神微冷/淡淡开口等→具体手部身体小动作｜发声方式两段式）。冻结台词只标注不改词的边界不变。
+- [pitfalls-and-validation](novel-compliance-rewrite/references/pitfalls-and-validation.md) 新增三节：**保护性反例**（机检提示≠缺陷，7 类成立情形不改；把提示当缺陷处理是头号错误）；**修复回退判定五条**（人物更平/情绪资产消失/情绪被提前解决/统一碎句化/注水删必要过程，任一命中即回滚换路径）；**停手条件**（同一问题连续两次修改未见改善→换实现/缩小单位/回上游；严重度按影响不按数量；审稿意见先核验再采纳）。
+
+**版本号**：分集规划 1.6.0→1.7.0、资产提取 1.6.0→1.7.0、分镜拆分 1.7.0→1.8.0、视频提示词 1.7.0→1.8.0、novel-compliance-rewrite 标 v2.1（frontmatter 无 version 字段保持现状）、封面 1.1.0 不动。zip 包未重新打包（见「安装」节说明）。
 
 ### 新增技能 `novel-compliance-rewrite` v1.0.0
 
@@ -102,9 +127,9 @@ python _tools/check_canvas_skill_output.py prompt segment.txt [--max-chars N]
 - **四道校验闸门**：A 残留机检、B 结构对齐、C 人工可读、D 与历史定稿逐行 diff。判据是「残留 {} + 对齐错位 0 + 相邻重复行 0」，有定稿时追加「差异行数 0」。
 - **备案前置闸门**（Step 0）：先判三档（禁拍 / 备案审核 / 压量限流）与分类分层（一类需《微短剧发行许可证》），再动笔。含第16条变更速查表——改剧名或故事走向属行政变更，必须在备案前完成。
 - **交付合规**：第26条外文加中文字幕、第27条片头标注剧名与许可证号、第34条 AI 每集明显位置标识、第10条禁 AI 换脸盗声。
-- **实战案例**：[`examples/case-wuxian-fuhuo.md`](novel-compliance-rewrite/examples/case-wuxian-fuhuo.md) 记录《无限复活》1–83 章（21.5 万字）的真实处理：整行重写 163 条、词表命中 939、改动 679 行、残留 0、对齐错位 0、与人工定稿逐行差异 0。
+- **实战案例**：《无限复活》1–83 章（21.5 万字）的真实处理验收数据：整行重写 163 条、词表命中 939、改动 679 行、残留 0、对齐错位 0、与人工定稿逐行差异 0。该案例的逐行实录文件未随库保留（原 `examples/case-wuxian-fuhuo.md` 引用已删除），复现命令见 SKILL.md §六。
 
-### v1.7.0（当前版本）
+### v1.7.0
 
 **站位与视线加固**：修复成片「该对峙的两人各看镜头、观众不看向擂台而看向镜头」的系统性病灶。根因是站位口径只写到「画面位置＋依托物＋朝向」，**没有视线落点**——下游模型没有"谁在看谁"的信息，就默认让所有正脸朝镜头。两个技能同步升到 1.7.0，字段契约、枚举、上限不变。
 

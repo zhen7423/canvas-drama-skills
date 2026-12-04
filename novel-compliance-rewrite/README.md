@@ -39,7 +39,7 @@ $S  = "D:\Workspace\AI漫剧\SKILL\canvas-drama-skills\novel-compliance-rewrite\
 
 已用《无限复活》1–83 章真实数据（11,001 行 / 21.6 万字 / 83 章）跑通全套脚本：
 整行重写 163 条、词表命中 939、改动 679 行、残留 0、对齐错位 0、**与人工定稿逐行差异 0**。
-详见 `examples/case-wuxian-fuhuo.md` §九。
+（该案例的逐行实录文件未随库保留；以上验收数据为当时运行结果，复现命令见 SKILL.md §六。）
 
 ## 目录
 
@@ -47,13 +47,13 @@ $S  = "D:\Workspace\AI漫剧\SKILL\canvas-drama-skills\novel-compliance-rewrite\
 novel-compliance-rewrite/
 ├── SKILL.md                          # 主流程与硬约束（先读这个）
 ├── references/
-│   ├── redline-catalog.md            # 平台红线全表 2.1–9.2 + 机检关键词
+│   ├── redline-catalog.md            # 平台红线全表 2.1–9.2 + 增补条目（军警/隐私/赌博/虐待动物/儿童工具人/8.3节奏/8.4价值落点）+ 机检关键词
 │   ├── regulation-and-filing.md      # 最新版自查表：禁拍13/备案1/压量5 + 25条十一项 + 罚则
 │   ├── filing-workflow.md            # ★备案流程与变更闸门（第16条）
 │   ├── delivery-compliance.md        # ★成片交付合规（第26/27/34条）
-│   ├── rewrite-playbook.md           # 六大改写手法 + 前后对照实例
+│   ├── rewrite-playbook.md           # 八大改写手法 + 前后对照实例
 │   ├── title-shell-rules.md          # 剧名/简介/封面判定与五处同改
-│   └── pitfalls-and-validation.md    # 六个真实坑 + 校验闸门总表（A/B/C/D）
+│   └── pitfalls-and-validation.md    # 九个真实坑 + 校验闸门总表（A/B/C/D）+ 保护性反例
 ├── scripts/
 │   ├── scan.py                       # ① 扫描定位
 │   ├── build.py                      # ② 三层引擎构建
@@ -63,13 +63,11 @@ novel-compliance-rewrite/
 │   └── data/
 │       ├── rules.default.tsv         # 默认词句映射（含 L0 保护规则）
 │       ├── residue.default.txt       # 强禁词表（必须清零）
-│       └── watch.default.txt         # 观察词表（只看密度）
-├── templates/
-│   ├── line_map.template.tsv         # 整行重写模板
-│   ├── rules.template.tsv            # 项目专属词表模板
-│   └── ledger.template.md            # 改编红线台账模板
-└── examples/
-    └── case-wuxian-fuhuo.md          # 完整实战案例（验收基准）
+│       └── watch.default.txt         # 观察词表（只看密度；含增补观察组）
+└── templates/
+    ├── line_map.template.tsv         # 整行重写模板
+    ├── rules.template.tsv            # 项目专属词表模板
+    └── ledger.template.md            # 改编红线台账模板（含价值落点栏）
 ```
 
 ## 三层引擎
@@ -100,6 +98,17 @@ L0 存在的理由：`妈` 是「妈妈」的子串，不加保护会把"妈妈�
 | Step 0 备案判定 | 流水线前置闸门 | 先判时机再动文本，避免白改 |
 | watch 词表扩充 | 外文词/炫富词/擦边剧名词/封建糟粕/特殊题材触发词 | 覆盖新表新增雷点 |
 | 台账模板 §六§七 | 备案状态栏 + 交付合规栏 | 把行政流程纳入台账，不再只管文本 |
+
+## v2.1 升级要点（2026-12 专项治理口径增补）
+
+| 新增 | 内容 | 为什么重要 |
+|---|---|---|
+| redline-catalog 2.6/2.7 | 军警公职形象（系统性抹黑禁、个体违法须追责）＋隐私人肉（真实个人信息与人肉爽点禁） | 12·1 治理与行业自查的一票否决项，原平台建议表未单列 |
+| redline-catalog 七·儿童工具人 | 萌宝卷入成人争产/下毒/陷害/低俗台词/复仇工具禁；未成年主角或中小学校园核心场景提级审核 | "天才萌宝碾压成人"是漫剧高频壳，直接踩未成年红线 |
+| redline-catalog 8.3/8.4 | 恶行 ≤3 集受惩节奏闸＋全剧价值落点自检 | 词表抓不到的结构级红线；全量人审看的就是"除了出气还带走什么" |
+| rewrite-playbook 手法七/八 | 筹码置换法（炫富羞辱→现实利害）＋军警形象改写法（个案化+追责闭环） | 冲突不能删只能换筹码；架空化不豁免形象红线 |
+| watch 词表增补组 | 军警丑化/隐私人肉/儿童工具人/赌博出千/虐待动物观察词 | scan 阶段即可定位新雷区密度 |
+| 台账价值落点栏 | 头部一句话写清终局正向落点 | 写不出来＝立意违规风险，前置拦截 |
 
 ## 环境要求
 
