@@ -29,6 +29,29 @@ ROLES = {"主角", "反派", "配角"}
 GENDERS = {"男", "女", ""}
 CAST_KINDS = {"character", "prop", "scene", "look"}
 SOUND_MODES = {"中文对白", "中文旁白", "静音画面", "有声·无台词"}
+# 基础模式（去掉语言前缀后的核心），用于带语言前缀的写法如「中文通话对白」「粤语旁白」
+BASE_SOUND_MODES = {"对白", "旁白", "静音画面", "有声·无台词"}
+# 声音模式允许语言前缀（SKILL.md：语言前缀随作品设置，默认「中文通话对白」）
+LANG_PREFIXES = {
+    "", "中文", "中文普通话", "普通话", "粤语", "英语", "日语", "韩语",
+    "法语", "德语", "俄语", "西班牙语", "葡萄牙语", "意大利语", "阿拉伯语",
+    "泰语", "越南语",
+}
+
+
+def parse_sound_mode(text: str) -> str | None:
+    """返回命中的模式（带前缀时返回对应标准枚举），非法返回 None。"""
+    raw = (text or "").strip()
+    if raw in SOUND_MODES:
+        return raw
+    for base in BASE_SOUND_MODES:
+        if len(raw) > len(base) and raw.endswith(base):
+            prefix = raw[: len(raw) - len(base)]
+            if prefix in LANG_PREFIXES:
+                return f"{prefix}{base}"
+    return None
+
+
 BIBLE_ROOT = {
     "logline", "tone", "visualRules", "eraAnchor", "forbiddenElements",
     "allowedExceptions", "characters", "props", "scenes",
@@ -257,8 +280,9 @@ def check_prompt(text: str, max_chars: int | None) -> list[str]:
         params = [p.strip() for p in lines[1].split("｜")]
         if not re.match(r"^\d+秒$", params[0]):
             fail(errors, f"参数行第一段应是总时长『X秒』：{params[0]!r}")
-        if params[3] not in SOUND_MODES:
-            fail(errors, f"参数行声音模式非法：{params[3]!r}")
+        # 声音模式允许语言前缀（如「中文普通话对白」「粤语对白」），SKILL.md 明示语言前缀随作品设置
+        if parse_sound_mode(params[3]) is None:
+            fail(errors, f"参数行声音模式非法：{params[3]!r}（应为 {sorted(SOUND_MODES)} 之一，可带语言前缀如「中文普通话」）")
         if params[4] != "无字幕":
             fail(errors, f"参数行第五段应为『无字幕』：{params[4]!r}")
         if not re.match(r"^\d+个镜头$", params[5]):
