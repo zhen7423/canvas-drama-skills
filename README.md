@@ -10,8 +10,8 @@
 | --- | --- | --- | --- | --- |
 | [`canvas-episode-planning`](canvas-episode-planning/) | 分集规划 | 2.0.0 | 章节原文、上一集结尾悬念、圣经摘要、单集时长 | `episodes[]`：`title` / `chapters` / `synopsis` / `hook` / `cliffhanger`，按章节切分时附 `sourceWindows` |
 | [`canvas-asset-extraction`](canvas-asset-extraction/) | 资产提取 | 2.0.0 | 小说抽样或本集原文、已有圣经、待补全名单 | 作品圣经 9 个根字段；补全模式只输出 `characters` / `props` / `scenes` |
-| [`canvas-storyboard-split`](canvas-storyboard-split/) | 分镜拆分 | 2.0.0 | 单集素材（小说 / 剧本 / 已有分镜）、角色表、道具表、场景表、世界锚卡 | `shots[]`（14 字段，≤240 镜）与 `cast[]`（本集新登场资产） |
-| [`canvas-video-prompt-seedance25`](canvas-video-prompt-seedance25/) | 视频提示词 | 2.0.0 | 段素材稿、可发送参考图清单、声音模式、篇幅额度、上一段末镜记录 | 可直接发送给 Seedance 2.5 的多镜头段提示词正文 |
+| [`canvas-storyboard-split`](canvas-storyboard-split/) | 分镜拆分 | 2.2.0 | 单集素材（小说 / 剧本 / 已有分镜）、角色表、道具表、场景表、世界锚卡 | `shots[]`（14 字段，≤240 镜）与 `cast[]`（本集新登场资产） |
+| [`canvas-video-prompt-seedance25`](canvas-video-prompt-seedance25/) | 视频提示词 | 2.2.0 | 段素材稿、可发送参考图清单、声音模式、篇幅额度、上一段末镜记录 | 可直接发送给 Seedance 2.5 的多镜头段提示词正文 |
 | [`novel-compliance-rewrite`](novel-compliance-rewrite/) | 小说合规改造（管线前置） | 2.0.0 | 小说全文（txt）、章节范围、平台红线与法规自查表 | 合规处理稿 txt + 改编红线台账 + 术语更名表 + 合规处理报告 |
 | [`canvas-cover-prompt`](canvas-cover-prompt/) | 封面提示词 | 2.0.0 | 画幅锁、风格锁三块（风格名／画质块／负面块）、标题文案、角色定妆卡与场景四视图卡**或用户直接提供的角色图片** | 每件封面一卡：【封面参考上传】行 + 六段出图 prompt + 标题备选 + 崩字三级兜底（`prompts_only`，不出成品图）；图片路径先建图析卡再成稿 |
 
@@ -93,7 +93,13 @@ python _tools/check_canvas_skill_output.py prompt segment.txt [--max-chars N]
 
 ## 版本记录
 
-### v2.0.0（当前版本）
+### v2.2.0（当前版本）
+
+**人物声音一致性**：治并行出片跨段换嗓与台词语气扁平。视频提示词工序新增声线锁行（`声线：<资产voice中文原文>`，角色恒定、跨段完整复述禁"同上"）与逐句语气位（`说话人（语气）："原句"`，四维取词≤3 词，分流判据"麦克风能录到的→语气位，摄像机拍得到的→画面段"）；分镜拆分工序 dialogue-rhythm §十补下游承接规则（`｜` 后语气词零转译搬入语气位）。两技能历史条目外部引用清理为自含描述。字段契约／枚举／上限／JSON 结构不变；台词冻结、参考图规则、单轮直接交付纪律不变。
+
+- **版本号**：分镜拆分 2.1.0→2.2.0、视频提示词 2.1.0→2.2.0（技能一览表同步）。
+
+### v2.0.0
 
 **合规架构归前置 + 全量审计修复（major）**：把平台内容合规统一收归管线前置 `novel-compliance-rewrite`，四道写作工序不再重复合规内容；并按 findings/ALL.tsv 全量审计逐条修复 63 条问题（P0×12 / P1×36 / P2×6 / P3×9）。字段契约、枚举、上限、JSON 结构、时间码格式一律不动；台词冻结、参考图规则、单轮直接交付纪律不变。
 

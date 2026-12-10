@@ -1,6 +1,6 @@
 ---
 name: novel-compliance-rewrite
-description: 小说原文合规改造引擎（网文→漫剧的前置工序）。把原著按平台红线与《微短剧发展管理办法》（总局令第16号）做逐行清洗，产出可改编的「小说-改.txt」+ 合规处理报告 + 改编红线台账。当用户要"把小说做一遍合规处理/另存为小说-改/原文过审/敏感词清洗/血腥脏话毒品鬼怪处理/剧名简介是否合规/备案分级判断/改名要不要重新备案/成片字幕片头AI标识自查"时使用。含备案变更闸门（第16条）与成片交付合规（第26/27/34条）。输入原著 txt + 章节范围，输出定稿与机检报告；不做分集剧本（交本仓库 canvas-* 四工序；short-drama-factory / sd-* 套装另属一条产品线）。
+description: 小说原文合规改造引擎（网文→漫剧的前置工序）。把原著按平台红线与《微短剧发展管理办法》（总局令第16号）做逐行清洗，产出可改编的「小说-改.txt」+ 合规处理报告 + 改编红线台账。当用户要"把小说做一遍合规处理/另存为小说-改/原文过审/敏感词清洗/血腥脏话毒品鬼怪处理/剧名简介是否合规/备案分级判断/改名要不要重新备案/成片字幕片头AI标识自查"时使用。含备案变更闸门（第16条）与成片交付合规（第26/27/34条）。输入原著 txt + 章节范围，输出定稿与机检报告；不做分集剧本（交本仓库 canvas-* 四工序；其他短剧编剧套装另属一条产品线）。
 metadata:
   version: "2.0.0"
 ---
@@ -18,7 +18,7 @@ metadata:
 | 判断剧名/简介/封面是否合规、要不要备案 | ✅ 走 `references/title-shell-rules.md` + `references/filing-workflow.md` |
 | 已备案项目想改名/改设定，问要不要重新备案 | ✅ 走 `references/filing-workflow.md` §四变更速查表 |
 | 成片送审前查字幕/片头标注/AI标识 | ✅ 走 `references/delivery-compliance.md` |
-| 写分集剧本、分镜、提示词、封面 | ❌ 交本仓库 `canvas-episode-planning` / `canvas-storyboard-split` / `canvas-video-prompt-seedance25` / `canvas-cover-prompt`（`short-drama-factory` / `sd-*` 套装是另一条产品线，投喂格式与锁系统不同，不在本仓库管线内） |
+| 写分集剧本、分镜、提示词、封面 | ❌ 交本仓库 `canvas-episode-planning` / `canvas-storyboard-split` / `canvas-video-prompt-seedance25` / `canvas-cover-prompt`（其他短剧编剧套装是另一条产品线，投喂格式与锁系统不同，不在本仓库管线内） |
 | 只想删几个敏感词 | ⚠️ 仍要走完整流水线——**裸词替换是本 skill 明令禁止的做法**（见 §四） |
 
 ## 目录
