@@ -232,6 +232,19 @@ def check_shots(data: dict) -> list[str]:
             fail(errors, f"第{i}镜 imagePrompt 不能为空")
         if not shot.get("action"):
             fail(errors, f"第{i}镜 action 不能为空")
+        # 说话人归属机械兜底：speaker 与 dialogue 同镜同源、speaker 须出镜（画外音须写明画外来源）
+        speaker = str(shot.get("speaker", "")).strip()
+        dialogue = str(shot.get("dialogue", "")).strip()
+        if dialogue and not speaker:
+            fail(errors, f"第{i}镜有 dialogue 但 speaker 为空（有词必有说话人）")
+        if speaker and not dialogue:
+            fail(errors, f"第{i}镜有 speaker 但 dialogue 为空（speaker 与 dialogue 须同镜同源）")
+        if speaker and speaker != "旁白":
+            characters = shot.get("characters") or []
+            if speaker not in characters:
+                payload = f"{shot.get('action', '')} {shot.get('videoPrompt', '')}"
+                if "画外" not in payload:
+                    fail(errors, f"第{i}镜 speaker {speaker!r} 不在本镜 characters 中，且未在 action/videoPrompt 写明画外来源（画外音须写明，否则按归属错误处理）")
     # v1.3.1 追加三：有台词的角色声线不留空（圣经与 cast 合并核对）
     speaking: set[str] = set()
     for shot in shots:
