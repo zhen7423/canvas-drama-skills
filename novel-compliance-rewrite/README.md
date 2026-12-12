@@ -1,4 +1,4 @@
-# novel-compliance-rewrite · 小说合规改造
+# novel-compliance-rewrite · 小说合规改造（v2.1.0）
 
 把网文原著改造成**可过审的漫剧/微短剧改编底稿**。不是删减敏感词，而是在保住情绪强度的前提下更换违规载体。
 
@@ -29,10 +29,13 @@ $S  = "D:\Workspace\AI漫剧\SKILL\canvas-drama-skills\novel-compliance-rewrite\
 
 # ④ 生成报告
 & $PY -X utf8 "$S\report.py" --src "<原著.txt>" --dst "<小说-改.txt>" `
-    --lines "~work\line_map.tsv" --rules "~work\rules.tsv" --out "<合规处理报告.md>"
+    --lines "~work\line_map.tsv" --rules "~work\rules.tsv" --chapters 1-83 --out "<合规处理报告.md>"
 ```
 
-**通过判据**：`疑似错位 0` + `残留 {}` + `相邻重复行 0` + `重复行号 []`（build 输出），且已人工抽读重灾章。
+- `check_align.py` 默认在目标行 ±3 窗口内比对，行号必须是原文物理行号（1 基）；可用 `--window` 覆盖。行号偏 1 行的真实后果是**改到邻行、覆盖掉那一行原文**，不是静默失效——所以闸门 A 必须过。
+- `report.py` 实际输出七章：一覆盖范围、二三层处理方式与规模、三术语更名与替换统计、四重点段落前后对照、五红线自检对照、六数量核对、七复现命令。它只接受 `--src --dst --lines --rules --scenes --out --title --chapters --residue`，没有 `--indent` 与版本参数；缩进策略与引擎版本要写进台账，不要指望报告自动记录。
+- 词表口径：默认词表先加载、项目词表追加，同一原词以成品实际生效结果为准，L0（Z）保护规则优先；项目词表不能覆盖默认词表里的保护映射。
+- 职责边界：本工序只交付小说-改.txt、报告、台账与可复现数据；分集、分镜、提示词交由 canvas-* 工序，画布注入只允许使用小说-改.txt。
 有历史定稿时追加**逐行 diff**（判据：差异行数 0）——语感别扭、子串污染、术语混用只有比对能发现。
 
 ## 回归验收

@@ -2,10 +2,10 @@
 name: novel-compliance-rewrite
 description: 小说原文合规改造引擎（网文→漫剧的前置工序）。把原著按平台红线与《微短剧发展管理办法》（总局令第16号）做逐行清洗，产出可改编的「小说-改.txt」+ 合规处理报告 + 改编红线台账。当用户要"把小说做一遍合规处理/另存为小说-改/原文过审/敏感词清洗/血腥脏话毒品鬼怪处理/剧名简介是否合规/备案分级判断/改名要不要重新备案/成片字幕片头AI标识自查"时使用。含备案变更闸门（第16条）与成片交付合规（第26/27/34条）。输入原著 txt + 章节范围，输出定稿与机检报告；不做分集剧本（交本仓库 canvas-* 四工序；其他短剧编剧套装另属一条产品线）。
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
-# 小说合规改造 Skill（Novel Compliance Rewrite）
+# 小说合规改造 Skill（Novel Compliance Rewrite） v2.1.0
 
 > 一句话：**保留情绪骨架，抽掉违规细节；能整行重写就不做词替换。**
 
@@ -37,7 +37,7 @@ novel-compliance-rewrite/
 ├─ scripts/
 │  ├─ scan.py                      ① 扫描：逐章敏感词密度 → 定位重灾章
 │  ├─ build.py                     ② 构建：三层引擎生成改稿（唯一写入原稿副本的脚本）
-│  ├─ check_align.py               ③ 对齐校验：整行映射行号是否命中原文（防静默失效）
+│  ├─ check_align.py               ③ 对齐校验：整行映射行号是否命中原文（防改到邻行覆盖原文）
 │  ├─ audit.py                     ④ 残留审计：高危词清零 + 格式自检
 │  ├─ report.py                    ⑤ 报告：生成合规处理报告.md
 │  └─ data/
@@ -124,7 +124,7 @@ python -X utf8 scripts\check_align.py --src "<原著.txt>" --lines "<line_map.ts
 python -X utf8 scripts\audit.py --file "<小说-改.txt>" --expect-chapters 83
 ```
 
-- **闸门 A｜对齐**：`疑似错位 = 0`。任一条映射的行号偏 1，该条就**静默不生效**，而日志一切正常——这是本 skill 最贵的坑。check_align 只校验 line_map（L1）；**L2 场景段（scene_map）须人工逐段核对**：起止步行号范围、段数与行数对应（多出的行变空串、多余段被忽略）、L1 优先于 L2，确认整段违规确已消除。
+- **闸门 A｜对齐**：`疑似错位 = 0`。`check_align.py` 默认在目标行前后 **±3 行**窗口内比对，可用 `--window` 覆盖；line_map 行号必须是原文物理行号（1 基）。行号偏 1 行的真实后果是**改到邻行、把那一行原文覆盖掉**（不是静默失效），所以这一关不能跳。check_align 只校验 line_map（L1）；**L2 场景段（scene_map）须人工逐段核对**：起止行号范围、段数与行数对应（多出的行变空串、多余段被忽略）、L1 优先于 L2，确认整段违规已消除。
 - **闸门 B｜残留**：`残留 {}`（高危词全零）+ `相邻重复行 0` + 章节数符合预期 + **人工必判清单逐条签核**（非人化/系统性抹黑/儿童工具人/隐私，见下）。连续标点与引号不配对**仅提示、人工判定**，不判失败；`重复行号 []` 属 build 去重校验，不在本闸门。
 
 任一闸门不过 → 回到 Step 3 修，**不得交付**。
@@ -139,10 +139,10 @@ python -X utf8 scripts\audit.py --file "<小说-改.txt>" --expect-chapters 83
 
 ```powershell
 python -X utf8 scripts\report.py --src "<原著.txt>" --dst "<小说-改.txt>" `
-  --lines "<line_map.tsv>" --rules "<rules.tsv>" --out "00-立项\合规处理报告.md"
+  --lines "<line_map.tsv>" --rules "<rules.tsv>" --scenes "<scene_map.tsv>" --out "00-立项\合规处理报告.md"
 ```
 
-报告必含七节：覆盖范围 / 三层处理方式与规模 / **术语更名表** / 重点段落前后对照 / 红线逐条自检 / 数量核对 / 复现命令。
+报告实际输出七节：一覆盖范围 / 二三层处理方式与规模 / **三术语更名与替换统计** / 四重点段落前后对照 / 五红线自检对照 / 六数量核对 / 七复现命令。可用参数只有 `--src --dst --lines --rules --scenes --out --title --chapters --residue`；缩进策略与引擎版本写进台账，报告不自动记录。第七节的复现命令由脚本按本次入参拼出，`--indent` 是脚本固定写入的模板文字，不代表本次构建真的加了该开关——是否加过以台账为准。
 
 ---
 
