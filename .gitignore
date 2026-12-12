@@ -22,3 +22,6 @@ packages/*
 !packages/canvas-storyboard-split-v1.5.0.zip
 !packages/canvas-video-prompt-seedance25-v1.5.0.zip
 !packages/novel-compliance-rewrite-v1.0.0.zip
+
+# 本地 memsearch 记忆索引，不入库
+.memsearch/
