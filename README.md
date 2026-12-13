@@ -8,12 +8,12 @@
 
 | 技能 | 工序 | 版本 | 读取 | 产出 |
 | --- | --- | --- | --- | --- |
-| [`canvas-episode-planning`](canvas-episode-planning/) | 分集规划 | 2.4.0 | 章节原文、上一集结尾悬念、圣经摘要、单集时长 | `episodes[]`：`title` / `chapters` / `synopsis` / `hook` / `cliffhanger`，按章节切分时附 `sourceWindows` |
-| [`canvas-asset-extraction`](canvas-asset-extraction/) | 资产提取 | 2.4.0 | 小说抽样或本集原文、已有圣经、待补全名单 | 作品圣经 9 个根字段；补全模式只输出 `characters` / `props` / `scenes` |
-| [`canvas-storyboard-split`](canvas-storyboard-split/) | 分镜拆分 | 2.4.0 | 单集素材（小说 / 剧本 / 已有分镜）、角色表、道具表、场景表、世界锚卡 | `shots[]`（14 字段，镜数不超过画布建议数且 ≤40）与 `cast[]`（本集新登场资产） |
-| [`canvas-video-prompt-seedance25`](canvas-video-prompt-seedance25/) | 视频提示词 | 2.4.0 | 段素材稿、可发送参考图清单、声音模式、篇幅额度、上一段末镜记录 | 可直接发送给 Seedance 2.5 的多镜头段提示词正文 |
+| [`canvas-episode-planning`](canvas-episode-planning/) | 分集规划 | 2.6.0 | 章节原文、上一集结尾悬念、圣经摘要、单集时长 | `episodes[]`：`title` / `chapters` / `synopsis` / `hook` / `cliffhanger`，按章节切分时附 `sourceWindows` |
+| [`canvas-asset-extraction`](canvas-asset-extraction/) | 资产提取 | 2.6.0 | 小说抽样或本集原文、已有圣经、待补全名单 | 作品圣经 9 个根字段；补全模式只输出 `characters` / `props` / `scenes` |
+| [`canvas-storyboard-split`](canvas-storyboard-split/) | 分镜拆分 | 2.6.0 | 单集素材（小说 / 剧本 / 已有分镜）、角色表、道具表、场景表、世界锚卡 | `shots[]`（14 字段，镜数不超过画布建议数且 ≤40）与 `cast[]`（本集新登场资产） |
+| [`canvas-video-prompt-seedance25`](canvas-video-prompt-seedance25/) | 视频提示词 | 2.6.0 | 段素材稿、可发送参考图清单、声音模式、篇幅额度、上一段末镜记录 | 可直接发送给 Seedance 2.5 的多镜头段提示词正文 |
 | [`novel-compliance-rewrite`](novel-compliance-rewrite/) | 小说合规改造（管线前置） | 2.1.0 | 小说全文（txt）、章节范围、平台红线与法规自查表 | 合规处理稿 txt + 改编红线台账 + 术语更名表 + 合规处理报告 |
-| [`canvas-cover-prompt`](canvas-cover-prompt/) | 封面提示词 | 2.4.0 | 画幅锁、风格锁三块（风格名／画质块／负面块）、标题文案、角色定妆卡与场景四视图卡**或用户直接提供的角色图片** | 每件封面一卡：【封面参考上传】行 + 六段出图 prompt + 标题备选 + 崩字三级兜底（`prompts_only`，不出成品图）；图片路径先建图析卡再成稿 |
+| [`canvas-cover-prompt`](canvas-cover-prompt/) | 封面提示词 | 2.6.0 | 画幅锁、风格锁三块（风格名／画质块／负面块）、标题文案、角色定妆卡与场景四视图卡**或用户直接提供的角色图片** | 每件封面一卡：【封面参考上传】行 + 六段出图 prompt + 标题备选 + 崩字三级兜底（`prompts_only`，不出成品图）；图片路径先建图析卡再成稿 |
 
 ```
 小说章节
@@ -41,11 +41,11 @@
 
 仓库不保留打包产物。**最新规则以仓库目录为准**，需要 zip 时按下方清单自行打包（包内为 `SKILL.md` + `references/*.md`，novel-compliance-rewrite 另含 `scripts/` 与 `templates/`）：
 
-- `canvas-episode-planning`（2.4.0）
-- `canvas-asset-extraction`（2.4.0）
-- `canvas-storyboard-split`（2.4.0）
-- `canvas-video-prompt-seedance25`（2.4.0）
-- `canvas-cover-prompt`（2.4.0）
+- `canvas-episode-planning`（2.6.0）
+- `canvas-asset-extraction`（2.6.0）
+- `canvas-storyboard-split`（2.6.0）
+- `canvas-video-prompt-seedance25`（2.6.0）
+- `canvas-cover-prompt`（2.6.0）
 - `novel-compliance-rewrite`（2.1.0）
 
 在画布技能库中逐个导入，然后在项目的制作台设置里，把四道写作工序分别选为对应技能；封面提示词是选件，按需单独调用。
@@ -75,7 +75,7 @@
 - **`references/` 必须与 `SKILL.md` 一起保留**：画布会按 `SKILL.md` 里的链接递归加载这些方法文件，链接缺失会导致整道工序读取失败。
 - **视频提示词技能绑定 Seedance 2.5 的写法**（多镜头时间线、参考图标记、声音模式）；换其他视频模型时，段结构与篇幅规则仍然适用，模型写法部分需要自行调整。
 - **Q 版心声化身开关在作品设置里**：新建页在「作品世界锚卡」上方，已有作品在制作设置的「对白、声音与世界观」卡片，缺省关闭。开启后资产提取为主要角色各建一条「角色名·Q版」条目，心声由 Q 版小人出镜开口说；不想要某个角色的 Q 版，直接在资产表删掉那条条目即可（没有逐角色勾选）。旧作品读不到该键即为关。
-- **画布缺省的节奏与对白档**：镜头节奏缺省「舒缓」（无台词镜 2.5–8 秒），对白密度缺省「标准」（单镜台词参考 16 字、约每 4.5 秒一句），语速统一每秒 4.5 字，剧情段切法缺省「时长范围」8–15 秒（换场另起一段，场时长账与插入场账都生效）。这三项前后端默认值一致；只有设置里读到非法值时后端才回落到同一套默认。技能里的镜长、单句字数、插入场额度都以画布本次注入的数值为准，不按这里的缺省值硬写。
+- **画布缺省的节奏与对白档**：镜头节奏缺省「舒缓」（无台词镜 2.5–8 秒），对白密度缺省「标准」（单镜台词参考 16 字、每 30 秒 ≥5 次画内开口约每 6 秒一句；密集档 ≥7 次约每 4 秒一句），语速统一每秒 4.5 字，剧情段切法缺省「时长范围」8–15 秒（换场另起一段，场时长账与插入场账都生效）。这三项前后端默认值一致；只有设置里读到非法值时后端才回落到同一套默认。技能里的镜长、单句字数、插入场额度都以画布本次注入的数值为准，不按这里的缺省值硬写。
 - **声线锁文字要与画布绑定的声音样本一致**：资产表里角色的声线描述会进素材稿【声音】章，画布另外按角色绑定的声音样本发音。两者不一致时，画面按文字、嗓音按样本，听感就会割裂——改声线描述时同步换样本，或反过来。
 - **画布会跳过技能里的提问、等待确认与读写文件**：技能正文写「先问用户」「落盘归档」都不会执行，只会浪费额度。所有技能一律单轮直接交付。
 
@@ -111,7 +111,34 @@ python _tools/check_canvas_skill_output.py prompt segment.txt [--max-chars N]
 
 ## 版本记录
 
-### v2.4.0（当前版本）
+### v2.6.0（当前版本）
+
+**精品化升级 + 画布缺陷修复**：治出图「塑料感 / 磨皮瓷白 / 抽卡撞脸 / 风格漂移」、续接段「重摆位 / 站位漂移」、打戏「发飘 / 慢镜滥用」、台词「先哑演后说话 / 语气扁平」，并把个性化严格**复用现有轴**（表演 / 运镜滑杆、画风 / 题材轴、六开关），不新增平行设置。五个画布技能统一升到 2.6.0（分镜 / 视频 2.5.0→2.6.0，资产 / 分集 / 封面 2.4.0→2.6.0，仿 v2.4.0 五技能对齐先例），小说合规技能保持 2.1.0（仅 doc 修复）；画布后端 B / 前端 C 同批改动。目录、文件名、`SKILL.md` 章节骨架、分镜 14 字段与枚举、素材稿五章节、时间码格式一律不变；不新建 references、不加脚本。
+
+- **资产提取（canvas-asset-extraction 2.6.0）**：`appearance` 契约新增「区分锚（每个入镜角色固定一条）」——从结构维度（中下庭比例 / 后颌宽度 / 眼睑开合 / 眼窝深浅 / 人中长短 / 发际线形状 / 痣位）选一项作全剧固定骨相锚，同框角色落不同维度、下游分镜 / 视频逐字沿用、写进 `appearance` 稳定子句不新增 JSON 字段；新增「失败降级阶梯」三级（单角色设计重 roll 上限 2 次→降复杂度→标「无法验证」交人工）；交付自检接总纲 §9 验收 SOP（资产侧只核静态可见事实，数值评分与动态判定留下游）；visual-aesthetics 补 90-10 色彩比例、§六验收由 7 步扩 9 步；标准卡织入结构锚＋新增同框区分锚示例。
+- **分镜拆分（canvas-storyboard-split 2.6.0）**：`imagePrompt` 增画质尾块（光位＋明暗比＋空气感 ≤15 字）与按画风派生的负面尾块（2–3 忌项，与画风锁 forbid 同源）；输出容量细化人数分级（每镜全字段 ≤260 / 双 280 / 三 300 字，`imagePrompt` 单人 ≤90 / 双 ≤110 / 三 ≤130 字，画质＋负面计入额度、光线与前后景不可砍）；运镜行为句（`camera`≠固定必填方向＋落点＋速度，落幅景别与焦段行一致）；失败降级阶梯三级；交付自检接 §9；个性化 keyed 条件段（六开关＋表演 / 运镜 / 光影光学派，复用现有滑杆与画风题材轴、注入对应行才生效）；shot-craft 新增画质尾块负面表（5 画风）＋摄影机行为句式库。
+- **视频提示词（canvas-video-prompt-seedance25 2.6.0）**：同框区分锚逐字沿用资产互斥结构维度锚（未给才退回发型 / 胡须 / 服装主色 / 身高 / 体态）；seedance-writing 新增无编号前置节「4 秒五步体检」（§一~十四编号零改动）；失败降级阶梯三级（与篇幅精简两条独立通道）；交付自检接 §9（光学派不混派＋地面接触阴影与环境反弹光＋人物档位四查 / 头发顺序查 / 身份查 / 场景六项 / 光影 6 分制 / 物理因果查）；个性化 keyed 段读素材稿【个性化条件】块与参数行风格名；examples 区分锚改互斥结构维度＋追加 §七尾帧续接档（作开场参考图变体＋伤势承接）/ §八本段开场站位行逐字照用两短例（五→七）。
+- **分集规划（canvas-episode-planning 2.6.0）**：genre-playbook 新增「§六 题材节奏档」keyed 条件段——画布注入「题材：X」行才生效（X 为画风题材轴 concise 题材名：都市 / 玄幻 / 末日 / 科幻 / 悬疑 / 古装宫廷 / 校园 / 民国 / 仙侠 / 武侠 / 末世 / 星际 / 神话），8 行节奏档表只调节奏基调与钩子密度偏好；题材给世界观 / 视觉题材非叙事赛道，赛道仍按 §一三问判断、冲突以原文为准；交付自检接 §9 适用子集（身份查 / 物理因果查 / 无法验证纪律，本工序产 episodes JSON 不评画面档位与光影）。
+- **封面提示词（canvas-cover-prompt 2.6.0）**：cover-design 检查清单接总纲 §9 验收 SOP（图析卡档位判定与作品画风一致 / 挂图角色身份查 / 材质与光影段光位＋明暗比＋空气感齐全 / 光影 6 分制 / 图析卡 `uncertain` 各项保守写法＝「无法验证」交人工不推断补判）。
+- **小说合规改造（novel-compliance-rewrite 2.1.0，仅 doc）**：D1 修复 SKILL.md 7 处 references 反引号为 markdown 链接（画布按链接递归加载，零链接＝整工序读取失败）；D2 明确 novel 仅 agent 侧、不进画布工序位（落盘＋跑脚本与画布单轮纪律的边界）；规则与版本不变。
+- **画布后端（同批，仓库 `open-ai-canvas/backend`）**：B1 `CreateDrama` 新作品默认对齐 UI（`VideoContinuity=tail_frame`、`SoundMode=as_written`），legacy 旧作品 fallback 与推荐预设保留；B2 段间衔接渠道能力适配（`drama_segment_video.go` 检测 provider 真首尾帧：TE→`reference_to_video`＋`TailFrameAsReference` 软承接＋提示「跨段一致性弱于首帧硬接」，ark→真首帧硬接）；B3 checker 严格契约前移为 `ParseScript` 硬校验（speaker 出镜 / 归属、voice 非空；appearance 分阶段——Bible 允许留空、LateAsset 补全后必须非空）；B4 `ParseScript`/`ParsePlan` 参照 `repairBibleJSON` 增 JSON 容错（截断不再整集失败）；B5 技能加载选章预算按工序加权（分镜 / 视频方法章优先，keyed 方法章不被裁）；B6 画风 / 题材注入补全（`StyleThemeWorld` 提取「题材：X」concise 题材名，forbid＋题材经 `StylePrompt` 进 Bible/Script/Plan/Segment/CastImage，`RenderStylePrompt` 自由文本透传、旧五栏剥离不回归）；另给 `SegmentPromptInput` 加 `Personalization` 字段、`SegmentWriterPrompt` 注入【个性化条件】块供视频 keyed 段直接消费；B7 图像 seed / 负面 provider 参数依上游 API 支持（可选低优先，不阻塞主线）。
+- **画布前端（同批，仓库 `open-ai-canvas/web`）**：C1 新作品默认显示 `tail_frame`/`as_written` 与后端统一；C2 画风预设精品化（写实真人电影级布光 / 次世代 3D CG PBR / 高品质 2D 赛璐璐 / 半写实厚涂 / 国风 3D 玄幻 / 水墨工笔 / 黏土定格 / 复古港风）＋`formatDramaStylePrompt` 追加 forbid 与 concise 题材名（`theme.name`）注入，world / wardrobe 整段描述仍只留选择器防场景示例污染生产提示词；C3 段间衔接按渠道显示能力提示（TE 尾帧软承接 / ark 首帧硬接）；C4 六开关文案与技能 keyed 段对齐。
+- **兼容**：个性化 keyed 段未注入对应行时按默认规则逐字执行、不产生作用；旧作品 legacy fallback 保留（不破坏 `drama_storyboard_test.go`）；起幅 / 站位解析失败安全退回现状、不报错不阻断。
+
+**验收**：技能侧 `_tools/check_canvas_skill_output.py` 对真实 fixture PASS 不回归（区分锚 advisory＋`collect_unverifiable` 生效），`_tools/_chk_examples.py` 示例块 0 不合格（修复 cast 声明块被误当镜头数组的预存假阳性），六技能 112 条 `.md` 链接零断链（含 README 共 149 条；`_chk_hygiene2.py` 问题计数 0、`_chk_load.py` 六技能加载链完整），五技能 frontmatter `version=2.6.0`、本一览表与安装清单同步。画布后端 `go build ./...` 通过（go1.27.4），`internal/production`＋`internal/protocol` 整包 `go test` ok、`internal/app` drama 子集 ok（5.4s，含 legacy `drama_storyboard_test.go` 旧作品 fallback 不回归）；`go test ./...` 全量约 40 包 PASS，其余 FAIL 包（`internal/app` 非 drama 集成、`internal/agent/runtime`、`internal/repository`、`internal/handler` 等）均为预存 Windows ACL／目录属主／HTTP／DB 环境限制（Docker 未运行），非本次逻辑断言。前端 drama 单测 10/10 PASS（node24 type-stripping＋TS resolve hook）、改动文件 `tsc --noEmit` 零新增类型错误；`pnpm build` 受预存基线阻塞——`packageManager=bun@1.3.9` 工具链损坏＋`node_modules` 缺 `demucs-web`/`onnxruntime-web`（未改的 `audio-stem.worker.ts` import 二者），非本次改动引入。B7（图像 seed／负面 provider 统一参数）依「不新增平行设置」约束跳过，负面词已经 C2 forbid 注入 `StylePrompt`→`CastImagePrompt`/`VisualRules` 现有机制生效。
+
+### v2.5.0
+
+**段间衔接感知 + 素材稿站位行**：让分镜与视频两道工序配合画布的衔接设置与素材稿布局章，治续接段「重摆位 / 站位漂移 / 越轴 / 对峙看镜头」。只动分镜拆分与视频提示词两个技能（均 2.4.0→2.5.0），其余四个技能版本不变；画布后端同批改动。目录、文件名、`SKILL.md` 章节骨架、分镜 14 字段与枚举、素材稿五章节、时间码格式一律不变；不新建 references、不加脚本。
+
+- **分镜拆分（canvas-storyboard-split 2.5.0）**：「段首镜自足」改为按画布注入的「【段间衔接】」行分支——并行独立生成或无该行（已有分镜转录、旧画布）时维持每镜自足默认，逐字不变；尾帧续接／作首帧（含同场尾帧、换场断开）时段首镜承接尾帧自足，同场未换人未位移的续接镜承上镜末态、省重复绝对画面左右与空间重建、字数留给表演，但剧情可变状态与视线落点仍逐镜写明，换场段首镜重建空间光线站位。交付自检「起幅与状态」与示例同步。
+- **视频提示词（canvas-video-prompt-seedance25 2.5.0）**：【场景布局】条消费画布新追加的「本段开场站位」逐人行——有则画面位置／依托物／朝向／视线落点逐字照用、只补姿态／间隔物距离／轴线行／视线链，无则退回从首镜起幅句与各镜动作汇总；一行式声明前四项来源与示例要点同步两条路径。
+- **画布后端（同批，仓库 `open-ai-canvas/backend`）**：①`internal/production/prompts.go` 新增 `VideoContinuityLine(mode)`，`ScriptContext` 增 `VideoContinuity` 字段，`ScriptPrompt` 在个性化行后注入「【段间衔接】」行（空串／未知不注入，legacy 逐字不变）；`internal/app/drama_orchestrator.go` submitScript 传 `r.settings.VideoContinuity`。②`internal/production/segment_prompt.go` 新增 `segmentOpeningStaging(imagePrompt)`，按固定句式（≥3 个·分隔的四项、逗号紧接画面方位视为下一人、视线落点内部逗号不误切）解析首镜起幅逐人站位，布局章在空间锁定后、通用说明前追加「本段开场站位」行；解析不到安全退回现状。
+- **兼容**：开关关闭、旧画布、起幅未用固定句式时，分镜与视频默认行为逐字不变；解析失败不报错、不阻断。
+
+**验收**：画布后端 `go build ./internal/production/ ./internal/app/` 通过；新增 `internal/production/continuity_staging_test.go`（衔接行三态 + 空串 legacy 逐字不变 + 站位解析多例 + 布局章顺序与退回）4 用例全 PASS，production 整包 `go test` ok；改动 Go 文件 `gofmt` 干净。两技能 frontmatter `version=2.5.0`，本一览表与安装清单同步。前端无改动。
+
+### v2.4.0
 
 **单源化重构 + 画布 Q 版启用项**：把六个技能的全部正文、细则与示例逐文件对照画布后端源码核过一遍，消除硬矛盾、数值漂移与未定义术语，让规则在画布上稳定出成果。目录、文件名、`SKILL.md` 章节骨架、分镜 14 字段与枚举、素材稿五章节、时间码格式一律不变；不新建 references、不加脚本。五个画布技能统一升到 2.4.0，小说合规技能升到 2.1.0。
 

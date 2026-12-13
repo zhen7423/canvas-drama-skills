@@ -9,15 +9,17 @@ metadata:
 
 > 一句话：**保留情绪骨架，抽掉违规细节；能整行重写就不做词替换。**
 
+> **执行路径（与画布工序的边界）**：本技能由 Agent 在画布制作台管线之外执行——跑 `scripts/` 五个脚本、落盘改稿与台账、人工建整行/场景/词表映射。它**不是**画布四道单轮写作工序（分集/资产/分镜/视频）之一，不占工序位；画布「不提问、不落盘、不跑脚本、单轮直接交付」的纪律只约束那四道工序，不适用于本技能的 Agent 执行路径。下游画布工序消费的「原文」必须是本技能产出的合规改稿（见 §五交接），原著只作对照。
+
 ## 何时用 / 何时不用
 
 | 场景 | 用本 skill |
 |---|---|
 | 拿到一部网文，要先出一版"能过审的原文"再改编 | ✅ 主用途 |
-| 已有剧本/大纲，要逐条查红线、出自查表 | ✅ 走 `references/redline-catalog.md` + `scripts/audit.py` |
-| 判断剧名/简介/封面是否合规、要不要备案 | ✅ 走 `references/title-shell-rules.md` + `references/filing-workflow.md` |
-| 已备案项目想改名/改设定，问要不要重新备案 | ✅ 走 `references/filing-workflow.md` §四变更速查表 |
-| 成片送审前查字幕/片头标注/AI标识 | ✅ 走 `references/delivery-compliance.md` |
+| 已有剧本/大纲，要逐条查红线、出自查表 | ✅ 走 [平台红线全表](references/redline-catalog.md) + `scripts/audit.py` |
+| 判断剧名/简介/封面是否合规、要不要备案 | ✅ 走 [剧名简介封面判定](references/title-shell-rules.md) + [备案流程与变更闸门](references/filing-workflow.md) |
+| 已备案项目想改名/改设定，问要不要重新备案 | ✅ 走 [备案流程与变更闸门](references/filing-workflow.md) §四变更速查表 |
+| 成片送审前查字幕/片头标注/AI标识 | ✅ 走 [成片交付合规](references/delivery-compliance.md) |
 | 写分集剧本、分镜、提示词、封面 | ❌ 交本仓库 `canvas-episode-planning` / `canvas-storyboard-split` / `canvas-video-prompt-seedance25` / `canvas-cover-prompt`（其他短剧编剧套装是另一条产品线，投喂格式与锁系统不同，不在本仓库管线内） |
 | 只想删几个敏感词 | ⚠️ 仍要走完整流水线——**裸词替换是本 skill 明令禁止的做法**（见 §四） |
 
@@ -62,7 +64,7 @@ novel-compliance-rewrite/
 
 ### Step 0 备案判定（新增·前置闸门，决定改造时机）
 
-**先回答三个问题，再动文本**（详见 `references/filing-workflow.md`）：
+**先回答三个问题，再动文本**（详见 [备案流程与变更闸门](references/filing-workflow.md) 与 [法规自查表](references/regulation-and-filing.md)）：
 
 | 问题 | 判据 | 后果 |
 |---|---|---|
@@ -153,7 +155,7 @@ python -X utf8 scripts\report.py --src "<原著.txt>" --dst "<小说-改.txt>" `
 3. **私刑 → 规则。** 主角不主动致死；把"审判"交给官方机构（异能局/警方），冲突靠证据与实力解决。这同时规避 2.5 教唆犯罪与"暴力复仇"禁拍项。**最终刑事责任必须交公安/司法机关依法裁决**，刑侦法治题材结局必落"法网恢恢"。
 4. **爽点 → 代价。** "无限复活"这类设定的风险是"死亡无代价"。每次复活必须强调痛，并逐步加入记忆损耗等代价，让能力变成负担而非无成本套利。
 
-详细手法与前后对照见 `references/rewrite-playbook.md`（八手法：留白/后果/规则/代价/术语架空/降密度/**筹码置换**/**军警形象改写**）。
+详细手法与前后对照见 [改写手法库](references/rewrite-playbook.md)（八手法：留白/后果/规则/代价/术语架空/降密度/**筹码置换**/**军警形象改写**）。
 
 ### 结构级红线（词表抓不到，台账必须人工记）
 
@@ -212,7 +214,7 @@ python -X utf8 scripts\report.py --src "<原著.txt>" --dst "<小说-改.txt>" `
 8. **单字违规词先查成语。** `剐/尸/骨/鬼/血/刀` 都是成语高频用字，切开替换会造出生造词（「千刀万**行刑**」）。必须先加 L0 整条保护或整条改写。
 9. **网文特有脏东西要单扫。** 作者 PS/求票/插图说明混在正文里（不是剧情）、性暗示伪装成玩笑话（不在任何词表里）——这两类只能靠**通读重灾章**抓到。
 
-完整踩坑记录与校验定义见 `references/pitfalls-and-validation.md`。
+完整踩坑记录与校验定义见 [踩坑与校验](references/pitfalls-and-validation.md)。
 
 ---
 
@@ -233,7 +235,7 @@ python -X utf8 scripts\report.py --src "<原著.txt>" --dst "<小说-改.txt>" `
 
 ### 文本合格 ≠ 能上线：成片层还有四道闸门
 
-本 skill 管到文本定稿为止，但交付前必须提醒下游补齐（详见 `references/delivery-compliance.md`）：
+本 skill 管到文本定稿为止，但交付前必须提醒下游补齐（详见 [成片交付合规](references/delivery-compliance.md)）：
 
 | 闸门 | 要求 | 条款 |
 |---|---|---|
@@ -260,4 +262,4 @@ $dst = "<项目>\01-爆款与小说\小说-改.txt"
 & $py -X utf8 "$S\report.py"      --src $src --dst $dst --lines "~work\line_map.tsv" --rules "~work\rules.tsv" --scenes "~work\scene_map.tsv" --out "00-立项\合规处理报告.md"
 ```
 
-> Windows 纪律：本机只有 PowerShell 5.1，**禁止内联嵌套引号跑中文 Python**；一律写成 `.py` 文件再执行，读写显式 `encoding='utf-8'`。详见 `references/pitfalls-and-validation.md` §环境。
+> Windows 纪律：本机只有 PowerShell 5.1，**禁止内联嵌套引号跑中文 Python**；一律写成 `.py` 文件再执行，读写显式 `encoding='utf-8'`。详见 [踩坑与校验](references/pitfalls-and-validation.md) §环境。

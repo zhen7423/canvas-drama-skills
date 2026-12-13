@@ -58,6 +58,29 @@ BIBLE_ROOT = {
 }
 PARTIAL_ROOT = {"characters", "props", "scenes"}
 
+# A6·总纲§9 验收：结构维度区分锚（遮掉发型配饰仍可辨的脸部结构项）。
+# 仅作 advisory 警告——appearance 未见任何结构维度词时提示同框撞脸风险，不阻断契约。
+STRUCTURAL_ANCHOR_TERMS = (
+    "中下庭", "下庭", "上庭", "后颌", "下颌", "颌宽", "眼睑", "眼窝", "人中",
+    "发际", "痣", "唇峰", "颧", "眉骨", "鼻梁", "鼻翼", "瞳距", "脸型", "脸最宽",
+    "折叠度", "骨相", "轮廓", "眼裂", "山根", "下巴", "腮",
+)
+UNVERIFIABLE_MARK = "无法验证"
+
+
+def collect_unverifiable(data, warnings: list[str], path: str = "") -> None:
+    """总纲§9 无法验证纪律：技能标『无法验证』的项不静默放行，集中提示人工复核缺项。"""
+    if isinstance(data, dict):
+        for k, v in data.items():
+            collect_unverifiable(v, warnings, f"{path}.{k}" if path else str(k))
+    elif isinstance(data, list):
+        for i, v in enumerate(data, 1):
+            collect_unverifiable(v, warnings, f"{path}[{i}]")
+    elif isinstance(data, str) and UNVERIFIABLE_MARK in data:
+        warnings.append(
+            f"{path or '根'} 标『无法验证』，需人工复核缺项、不得推断补判：{data.strip()[:60]}"
+        )
+
 
 def fail(errors: list[str], message: str) -> None:
     errors.append(message)
@@ -126,7 +149,7 @@ def check_episodes(data: dict) -> list[str]:
     return errors
 
 
-def check_bible(data: dict, partial: bool) -> list[str]:
+def check_bible(data: dict, partial: bool, warnings: list[str] | None = None) -> list[str]:
     errors: list[str] = []
     expected = PARTIAL_ROOT if partial else BIBLE_ROOT
     if partial:
@@ -164,8 +187,17 @@ def check_bible(data: dict, partial: bool) -> list[str]:
                 if item.get("gender", "") not in GENDERS:
                     fail(errors, f"角色 {item.get('name')} gender 非法：{item.get('gender')!r}")
                 # v1.3.1 追加三：入镜角色外观一律非空（画外音角色无法机械判别，留人工复核）
-                if not str(item.get("appearance", "")).strip():
+                appearance = str(item.get("appearance", ""))
+                if not appearance.strip():
                     fail(errors, f"角色 {item.get('name')} appearance 为空（入镜角色须有可生图外观；仅从未露面的画外音角色允许留空，请人工确认）")
+                elif warnings is not None and "·Q版" not in str(item.get("name", "")):
+                    # A2/A6·区分锚 advisory：appearance 应含一条互斥结构维度锚，同框角色落不同维度。
+                    # 未见任何结构维度词只警告（不阻断），Q版化身与本体面部一致豁免。
+                    if not any(t in appearance for t in STRUCTURAL_ANCHOR_TERMS):
+                        warnings.append(
+                            f"角色 {item.get('name')} appearance 未见结构维度区分锚（中下庭/后颌宽/眼睑开合/发际/痣位等），"
+                            "同框易撞脸，请人工确认区分锚已写入且同框角色落不同维度（Q版化身豁免）"
+                        )
                 looks = item.get("looks", [])
                 if not isinstance(looks, list):
                     fail(errors, f"角色 {item.get('name')} looks 必须是数组")
@@ -502,9 +534,10 @@ def main() -> int:
                 more, warnings = check_episode_windows(data, chapters)
                 errors += more
         elif args.kind == "bible":
-            errors = check_bible(data, args.partial)
+            errors = check_bible(data, args.partial, warnings)
         else:
             errors = check_shots(data)
+        collect_unverifiable(data, warnings)
 
     for warning in warnings:
         print(f"  ! {warning}")
