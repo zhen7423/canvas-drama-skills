@@ -10,8 +10,8 @@
 | --- | --- | --- | --- | --- |
 | [`canvas-episode-planning`](canvas-episode-planning/) | 分集规划 | 2.6.1 | 章节原文、上一集结尾悬念、圣经摘要、单集时长 | `episodes[]`：`title` / `chapters` / `synopsis` / `hook` / `cliffhanger`，按章节切分时附 `sourceWindows` |
 | [`canvas-asset-extraction`](canvas-asset-extraction/) | 资产提取 | 2.6.0 | 小说抽样或本集原文、已有圣经、待补全名单 | 作品圣经 9 个根字段；补全模式只输出 `characters` / `props` / `scenes` |
-| [`canvas-storyboard-split`](canvas-storyboard-split/) | 分镜拆分 | 2.6.1 | 单集素材（小说 / 剧本 / 已有分镜）、角色表、道具表、场景表、世界锚卡 | `shots[]`（14 字段，镜数不超过画布建议数且 ≤40）与 `cast[]`（本集新登场资产） |
-| [`canvas-video-prompt-seedance25`](canvas-video-prompt-seedance25/) | 视频提示词 | 2.6.1 | 段素材稿、可发送参考图清单、声音模式、篇幅额度、上一段末镜记录 | 可直接发送给 Seedance 2.5 的多镜头段提示词正文 |
+| [`canvas-storyboard-split`](canvas-storyboard-split/) | 分镜拆分 | 2.6.2 | 单集素材（小说 / 剧本 / 已有分镜）、角色表、道具表、场景表、世界锚卡 | `shots[]`（14 字段，镜数不超过画布建议数且 ≤40）与 `cast[]`（本集新登场资产） |
+| [`canvas-video-prompt-seedance25`](canvas-video-prompt-seedance25/) | 视频提示词 | 2.6.2 | 段素材稿、可发送参考图清单、声音模式、篇幅额度、上一段末镜记录 | 可直接发送给 Seedance 2.5 的多镜头段提示词正文 |
 | [`novel-compliance-rewrite`](novel-compliance-rewrite/) | 小说合规改造（管线前置） | 2.1.0 | 小说全文（txt）、章节范围、平台红线与法规自查表 | 合规处理稿 txt + 改编红线台账 + 术语更名表 + 合规处理报告 |
 | [`canvas-cover-prompt`](canvas-cover-prompt/) | 封面提示词 | 2.6.0 | 画幅锁、风格锁三块（风格名／画质块／负面块）、标题文案、角色定妆卡与场景四视图卡**或用户直接提供的角色图片** | 每件封面一卡：【封面参考上传】行 + 六段出图 prompt + 标题备选 + 崩字三级兜底（`prompts_only`，不出成品图）；图片路径先建图析卡再成稿 |
 
@@ -43,8 +43,8 @@
 
 - `canvas-episode-planning`（2.6.1）
 - `canvas-asset-extraction`（2.6.0）
-- `canvas-storyboard-split`（2.6.1）
-- `canvas-video-prompt-seedance25`（2.6.1）
+- `canvas-storyboard-split`（2.6.2）
+- `canvas-video-prompt-seedance25`（2.6.2）
 - `canvas-cover-prompt`（2.6.0）
 - `novel-compliance-rewrite`（2.1.0）
 
