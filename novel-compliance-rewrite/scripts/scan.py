@@ -7,7 +7,7 @@
   stdout                    总览统计
 
 用法：
-  python -X utf8 scan.py --src 原著.txt --chapters 1-83 --out ~work \
+  python -X utf8 scan.py --src 原著.txt --chapters all --out ~work \
       [--words 自定义词表.txt] [--top 40]
 """
 import argparse

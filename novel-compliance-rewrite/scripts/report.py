@@ -38,6 +38,8 @@ def main():
     ap.add_argument('--chapters', default='all')
     ap.add_argument('--scenes', default='')
     ap.add_argument('--residue', default=os.path.join(DATA, 'residue.default.txt'))
+    ap.add_argument('--no-default-rules', action='store_true', help='构建时未加载内置规则')
+    ap.add_argument('--indent', action='store_true', help='构建时启用缩进')
     a = ap.parse_args()
 
     dst = read_lines(a.dst)
@@ -59,7 +61,7 @@ def main():
 
     n_rules = 0
     renames = []
-    rule_paths = [os.path.join(DATA, 'rules.default.tsv')]
+    rule_paths = [] if a.no_default_rules else [os.path.join(DATA, 'rules.default.tsv')]
     if a.rules:
         rule_paths.append(a.rules)
     src_lines = read_lines(a.src) if os.path.exists(a.src) else []
@@ -155,28 +157,36 @@ def main():
         L.append('  - 原文：%s' % orig)
         L.append('  - 改后：%s' % newtext.strip())
     L.append('')
-    L.append('## 五、红线自检对照\n')
-    L.append('| 红线条款 | 处理策略 |')
-    L.append('|---|---|')
-    L.append('| 4.1 血腥 | 留白法：删器官+损伤动词组合，保留计数与节奏 |')
-    L.append('| 4.2 恶心行径 | 整段删除（无等价改写） |')
-    L.append('| 2.5 教唆/私刑 | 规则法：失能+移交官方，主角不主动致死 |')
-    L.append('| 3.1/3.2 迷信 | 术语架空：鬼→异能概念 |')
-    L.append('| 2.5 违禁品 | 后果法：架空物质，只留后果并由官方定性 |')
-    L.append('| 2.1 侮辱 | 脏话全零；肢体羞辱限次限时 |')
-    L.append('| 9.1 剧名/简介 | 见 references/title-shell-rules.md §五 五处同改清单 |\n')
+    L.append('## 五、整行改写依据与复核\n')
+    for tag, count in sorted(tags.items()):
+        L.append('- %s：%d 行' % (tag, count))
+    L.append('具体改动和平台依据见项目台账。词频与残留统计不能代替语境审核。\n')
     L.append('## 六、数量核对（自动化校验）\n')
     L.append('- 高危残留词扫描：**%s**' % (dict(resid) if resid else '0'))
     L.append('- 章节完整性：%d 章%s' % (len(chs), ('（%s → %s）' % (chs[0], chs[-1])) if chs else ''))
     L.append('- 逐行重写：%d 条（须另跑 check_align.py 确认错位 0）\n' % n_over)
     L.append('## 七、复现命令\n')
     L.append('```')
-    _cn = [int(re.match(r'^第(\d+)章', c).group(1)) for c in chs if re.match(r'^第(\d+)章', c)]
-    _chap = a.chapters if a.chapters and a.chapters != 'all' else (('%d-%d' % (_cn[0], _cn[-1])) if _cn else 'all')
-    L.append('python -X utf8 scripts\\build.py --src "%s" --dst "%s" --lines "%s" --rules "%s" --chapters %s --indent'
-             % (a.src, a.dst, a.lines, a.rules, _chap))
-    L.append('python -X utf8 scripts\\check_align.py --src "%s" --lines "%s"' % (a.src, a.lines))
-    L.append('python -X utf8 scripts\\audit.py --file "%s" --expect-chapters %d' % (a.dst, len(chs)))
+    def quoted(path):
+        return "'" + path.replace("'", "''") + "'"
+
+    build = ['python -X utf8 scripts/build.py', '--src', quoted(a.src), '--dst', quoted(a.dst),
+             '--chapters', quoted(a.chapters)]
+    for key in ('lines', 'scenes', 'rules', 'residue'):
+        value = getattr(a, key)
+        if value and (key != 'residue' or value != ap.get_default('residue')):
+            build.extend(['--' + key, quoted(value)])
+    if a.no_default_rules:
+        build.append('--no-default-rules')
+    if a.indent:
+        build.append('--indent')
+    L.append(' '.join(build))
+    if a.lines:
+        L.append('python -X utf8 scripts/check_align.py --src %s --lines %s' % (quoted(a.src), quoted(a.lines)))
+    audit = 'python -X utf8 scripts/audit.py --file %s --expect-chapters %d' % (quoted(a.dst), len(chs))
+    if a.residue != ap.get_default('residue'):
+        audit += ' --residue ' + quoted(a.residue)
+    L.append(audit)
     L.append('```')
 
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)

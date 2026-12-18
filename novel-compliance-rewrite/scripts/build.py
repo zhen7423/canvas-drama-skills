@@ -2,7 +2,7 @@
 """build.py —— 三层合规改写引擎（L1 整行 > L2 场景 > L3 词句，L0 保护在 L3 内最优先）
 
 用法：
-  python -X utf8 build.py --src 原著.txt --dst 小说-改.txt --chapters 1-83 \
+  python -X utf8 build.py --src 原著.txt --dst 小说-改.txt --chapters all \
       [--rules rules.tsv] [--lines line_map.tsv] [--scenes scene_map.tsv] \
       [--residue residue.txt] [--no-default-rules] [--indent]
 

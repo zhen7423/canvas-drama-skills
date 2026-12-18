@@ -2,7 +2,7 @@
 """audit.py —— 闸门B：残留词 / 格式 / 章节完整性。
 
 用法：
-  python -X utf8 audit.py --file 小说-改.txt [--residue residue.txt] [--watch watch.txt] [--expect-chapters 83]
+  python -X utf8 audit.py --file 小说-改.txt [--residue residue.txt] [--watch watch.txt] [--expect-chapters N]
 
 通过判据：残留 {} + 连续标点 0 + 章节数符合预期
 注意：观察表词汇只统计密度，不作为失败判据（叙事必需词）。
