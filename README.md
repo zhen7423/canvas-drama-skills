@@ -6,16 +6,17 @@
 | --- | --- | --- |
 | 分集 | [canvas-episode-planning](canvas-episode-planning/SKILL.md) · 2.7.1 | episodes，同章分用时带 sourceWindows |
 | 资产 | [canvas-asset-extraction](canvas-asset-extraction/SKILL.md) · 2.7.1 | 作品圣经，或补全部分的三个数组 |
-| 分镜 | [canvas-storyboard-split](canvas-storyboard-split/SKILL.md) · 2.7.1 | shots、cast，按请求补 episode |
-| 视频 | [canvas-video-prompt-seedance25](canvas-video-prompt-seedance25/SKILL.md) · 2.7.1 | 段标题、参数行、必要的共用信息和定时镜头块 |
+| 分镜 | [canvas-storyboard-split](canvas-storyboard-split/SKILL.md) · 2.8.0 | shots、cast，按请求补 episode |
+| 视频 | [canvas-video-prompt-seedance25](canvas-video-prompt-seedance25/SKILL.md) · 2.8.0 | 段标题、参数行、必要的共用信息和定时镜头块 |
 
 [封面提示词](canvas-cover-prompt/SKILL.md) 2.7.1 单独使用。[小说合规改造](novel-compliance-rewrite/SKILL.md) 2.2.1 在制作台外处理原文，需带上 scripts 和 templates。已确认的改稿和术语表随作品交给下游。
 
-## 2.7.1 使用说明
+## 使用说明
 
 - 素材、对白权限、项目设置和本次输出格式优先。对白密度用于估时，允许连续无词镜。剧本保留全量台词，已有分镜逐镜转录。
 - 角色可按开关补全，关键道具可只出现一次。首镜人物站位保留画布识别的间隔号。打戏增强和惊悚氛围按作品设置生效。
 - 视频按本段清单区分编号参考、普通附件和无图。共用说明按需保留，标题、参数行、切点、台词及收势按素材稿。
+- 新编分镜先核对位置、动作可行性、信息来源与可用时长。视频提示词按定稿机位写清可见结果，分别延续各处状态与声源。已有分镜仍按原稿转录。
 - [本地预检](_tools/README.md) 检查结构和取材，不判断创作质量。
 
 ### 已导入技能怎么升版本

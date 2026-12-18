@@ -33,3 +33,15 @@
 ## 转录已有分镜与剧本的差别
 
 已有分镜明确写一镜、固定机位、4 秒，人物推开窗说「下雨了」，就保留这个镜头，起幅停在窗扇未开，开窗和说话落在动作里。剧本若另有一句来自屋外的回答，回答单独记录声源，可以沿用同一构图。若是小说只写“屋外下起雨”，不能照搬示例中的台词。
+
+## 两处相似位置与一次交接
+
+原文「镜墙边的琴还盖着。布景旁，许宁从敞着的琴上取下曲谱，递给身旁的周衡。等他接稳，她才松手。她心想：“该他了。”」两人和曲谱已建档。先给出两处位置，再切到需要分辨归属的手部。默认心声，关闭语气标注。
+
+```json
+{"shots":[
+{"scene":"排练厅","characters":["许宁","周衡"],"looks":{},"props":["曲谱"],"speaker":"","dialogue":"","action":"许宁右手从谱架取下曲谱，递到周衡身前。","shotSize":"全景","camera":"固定","durationSeconds":3,"transition":"cut","imagePrompt":"画面左·许宁站在布景旁敞开的琴边·侧身朝右·看向谱架上的曲谱。画面右·周衡站在许宁身旁·朝左·看着曲谱。远处镜墙边的琴合着盖","videoPrompt":"","sourceQuote":"镜墙边的琴还盖着。布景旁，许宁从敞着的琴上取下曲谱，递给身旁的周衡。"},
+{"scene":"排练厅","characters":["许宁","周衡"],"looks":{},"props":["曲谱"],"speaker":"","dialogue":"","action":"周衡双手托稳曲谱，许宁右手才松开。","shotSize":"特写","camera":"固定","durationSeconds":2,"transition":"cut","imagePrompt":"许宁右手捏住曲谱一侧，周衡双手在曲谱下方，掌心朝上","videoPrompt":"","sourceQuote":"等他接稳，她才松手。"},
+{"scene":"排练厅","characters":["许宁","周衡"],"looks":{},"props":["曲谱"],"speaker":"许宁","dialogue":"该他了。","action":"许宁的心声响起，她双唇闭合，视线从曲谱移到周衡脸上。","shotSize":"中景","camera":"固定","durationSeconds":2,"transition":"cut","imagePrompt":"布景旁的琴敞着，谱架已空。许宁看向周衡双手托着的曲谱","videoPrompt":"","sourceQuote":"她心想：“该他了。”"}
+],"cast":[]}
+```
